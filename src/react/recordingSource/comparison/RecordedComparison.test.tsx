@@ -10,6 +10,7 @@ import { useSharedCursor, type SharedCursor } from '../../useSharedCursor.js';
 import { openLensRecordingSource } from '../open.js';
 import { projectRecordingSource, readRecordingSubflow, type RecordedInvocation } from '../../../core/recordingSourceCodec/index.js';
 import type { CursorAddress } from '../../../core/cursor/sharedCursor.js';
+import { navigateComparison } from './navigation.js';
 
 const amber = { runtimeStageId: 'amber/sf-llm-call/call-llm#17', commitIdx: 5, drillPath: ['amber#1', 'amber/sf-llm-call#5'] };
 const cobalt = { runtimeStageId: 'cobalt/sf-llm-call/call-llm#18', commitIdx: 5, drillPath: ['cobalt#3', 'cobalt/sf-llm-call#7'] };
@@ -19,7 +20,7 @@ function deferred<T>() {
   return { promise: new Promise<T>(done => { resolve = done; }), resolve: (value: T) => resolve(value) };
 }
 
-async function mount(file = 'two-branches', withhold?: string, gate?: Promise<void>) {
+async function mount(file = 'two-branches', withhold?: string, gate?: Promise<void>, gateSucceeds = false) {
   const full = JSON.parse(gunzipSync(readFileSync(resolve(`test/recording/fixtures/nl2/${file}.json.gz`))).toString());
   const projected = projectRecordingSource(full);
   if (projected.status !== 'ready') throw Error('fixture root');
@@ -27,7 +28,7 @@ async function mount(file = 'two-branches', withhold?: string, gate?: Promise<vo
   const readSubflow = vi.fn(async (request: RecordedInvocation) => {
     if (request.subflowId === withhold) {
       await gate;
-      throw Error('synthetic host reason');
+      if (!gateSucceeds) throw Error('synthetic host reason');
     }
     const child = readRecordingSubflow(full, request);
     return child.status === 'ready' ? { status: 'ready', coverage: 'whole', value: child.value } as const
@@ -49,7 +50,7 @@ async function mount(file = 'two-branches', withhold?: string, gate?: Promise<vo
     </>;
   }
   const host = render(<Host />);
-  return { source, readRoot, readSubflow, root0, root1, cursor: () => shared.address,
+  return { source, readRoot, readSubflow, root0, root1, cursor: () => shared.address, shared: () => shared,
     close() { host.unmount(); source.dispose(); } };
 }
 
@@ -111,7 +112,12 @@ it.each(['single-branch', 'repeat'])('keeps %s on ordinary replay with no specul
   } finally { run.close(); }
 });
 
-it.each(['independent move', 'close and reopen'])('does not commit an obsolete comparison link after %s', async (replacement) => {
+it.each([
+  { replacement: 'independent move', resolvesTo: amber },
+  { replacement: 'close and reopen', resolvesTo: amber },
+  { replacement: 'independent move', resolvesTo: undefined },
+  { replacement: 'close and reopen', resolvesTo: undefined },
+])('does not publish an obsolete comparison settlement after $replacement ($resolvesTo)', async ({ replacement, resolvesTo }) => {
   const run = await mount();
   try {
     fireEvent.click(screen.getByRole('button', { name: 'Compare branches' }));
@@ -127,8 +133,9 @@ it.each(['independent move', 'close and reopen'])('does not commit an obsolete c
       fireEvent.click(screen.getByRole('button', { name: 'Compare branches' }));
     }
     const held = run.cursor();
-    await act(async () => gate.resolve(amber));
+    await act(async () => gate.resolve(resolvesTo));
     expect(run.cursor()).toBe(held);
+    expect(side('amber').queryByRole('status')).toBeNull();
     expect(delayed).toHaveBeenCalled();
     fireEvent.click(await side('cobalt').findByRole('button', { name: 'Open recorded response' }));
     await waitFor(() => expect(run.cursor()).toEqual(cobalt));
@@ -149,5 +156,90 @@ it('preserves trigger focus and ignores a late side refusal after reopening', as
     await act(async () => gate.resolve());
     expect(await side('cobalt').findByText('Recorded branch unavailable')).toBeVisible();
     expect(await side('amber').findByText('Amber found a lighthouse.')).toBeVisible();
+  } finally { run.close(); }
+});
+
+it.each(['superseded', 'current'])('settles a %s ordinary drill alongside the comparison', async mode => {
+  const gate = deferred<void>();
+  const run = await mount('two-branches', 'amber', gate.promise, true);
+  const currentScope = () => within(screen.getByRole('region', { name: 'Recorded subflow loading' }))
+    .getByText(/^Recorded scope:/).textContent;
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'Compare branches' }));
+    const goCobalt = await side('cobalt').findByRole('button', { name: 'Open recorded response' });
+    fireEvent.click(screen.getByRole('button', { name: /^Recorded subflows/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open recorded invocation amber#1' }));
+    expect(screen.getByRole('button', { name: 'Cancel loading' })).toBeVisible();
+    if (mode === 'superseded') {
+      expect(goCobalt.closest('[inert]')).toBeNull();
+      fireEvent.click(goCobalt);
+      await waitFor(() => expect(run.cursor()).toEqual(cobalt));
+      expect(currentScope()).toBe('Recorded scope: cobalt/sf-llm-call#7');
+    }
+    await act(async () => gate.resolve());
+    await side('amber').findByText('Amber found a lighthouse.');
+    expect(screen.queryByRole('button', { name: 'Cancel loading' })).toBeNull();
+    expect(run.cursor()).toEqual(mode === 'superseded' ? cobalt : undefined);
+    expect(currentScope()).toBe(mode === 'superseded'
+      ? 'Recorded scope: cobalt/sf-llm-call#7' : 'Recorded scope: amber#1');
+  } finally { run.close(); }
+});
+
+it.each(['superseded', 'current'])('reports a failure only for the %s ordinary drill', async mode => {
+  const gate = deferred<void>();
+  const run = await mount('two-branches', 'amber', gate.promise);
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'Compare branches' }));
+    const goCobalt = await side('cobalt').findByRole('button', { name: 'Open recorded response' });
+    fireEvent.click(screen.getByRole('button', { name: /^Recorded subflows/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open recorded invocation amber#1' }));
+    if (mode === 'superseded') {
+      fireEvent.click(goCobalt);
+      await waitFor(() => expect(run.cursor()).toEqual(cobalt));
+    }
+    await act(async () => gate.resolve());
+    expect(await side('amber').findByText('Recorded branch unavailable')).toBeVisible();
+    const source = within(screen.getByRole('region', { name: 'Recorded subflow loading' }));
+    expect(source.queryByRole('button', { name: 'Cancel loading' })).toBeNull();
+    const failure = source.queryByText('This recorded subflow could not be opened. Choose it again to retry.');
+    expect(failure !== null).toBe(mode === 'current');
+    expect(run.cursor()).toEqual(mode === 'superseded' ? cobalt : undefined);
+    if (mode === 'superseded') expect(source.getByText('Recorded scope: cobalt/sf-llm-call#7')).toBeVisible();
+    else expect(source.getByText('Root recording')).toBeVisible();
+  } finally { run.close(); }
+});
+
+it('refuses a complete different-visit address before resolving through the comparison action', async () => {
+  const run = await mount('repeat');
+  try {
+    const [first, second] = run.source.getSnapshot().invocations.filter(request => request.subflowId === 'body/amber');
+    expect(first?.invocationPath).toEqual(['body#2', 'body/amber#4']);
+    expect(second?.invocationPath).toEqual(['body#29', 'body/amber#31']);
+    const firstAddress = { runtimeStageId: 'body/amber/client#24', commitIdx: 3, drillPath: first!.invocationPath };
+    const secondAddress = { runtimeStageId: 'body/amber/client#51', commitIdx: 3, drillPath: second!.invocationPath };
+    const resolver = vi.spyOn(run.source, 'resolveAddress');
+    const enter = vi.fn(), unavailable = vi.fn();
+    const choice = { source: run.source, shared: run.shared(), branch: first!,
+      signal: new AbortController().signal, current: () => true, enter, unavailable };
+    await act(async () => navigateComparison({ ...choice, link: { kind: 'first', address: secondAddress } }));
+    expect(resolver).not.toHaveBeenCalled();
+    expect(run.readSubflow).not.toHaveBeenCalled();
+    expect(enter).not.toHaveBeenCalled();
+    expect(unavailable).not.toHaveBeenCalled();
+    expect(run.cursor()).toBeUndefined();
+
+    await act(async () => navigateComparison({ ...choice, link: { kind: 'first', address: firstAddress } }));
+    expect(resolver).toHaveBeenCalledTimes(1);
+    expect(enter).toHaveBeenCalledExactlyOnceWith(firstAddress.drillPath);
+    expect(run.cursor()).toEqual(firstAddress);
+    expect(run.readSubflow.mock.calls.map(([request]) => request.invocationPath)).toEqual([
+      ['body#2'], firstAddress.drillPath,
+    ]);
+    await act(async () => {
+      await expect(run.source.resolveAddress(secondAddress)).resolves.toEqual(secondAddress);
+    });
+    expect(run.readSubflow.mock.calls.map(([request]) => request.invocationPath)).toEqual([
+      ['body#2'], firstAddress.drillPath, ['body#29'], secondAddress.drillPath,
+    ]);
   } finally { run.close(); }
 });

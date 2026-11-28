@@ -1,10 +1,11 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CompareBranchesPanel } from '../../components/CompareBranchesPanel.js';
-import { cursorIntent, hasCursorIntent } from '../../cursorIntent.js';
+import { hasCursorIntent } from '../../cursorIntent.js';
 import type { SharedCursor } from '../../useSharedCursor.js';
 import type { LensRecordingSource } from '../types.js';
 import { extendsPath, recordedFork, type RecordedFork } from './occurrence.js';
-import { readSide, sameAddress, targetBelongsTo, type SideEvidence } from './side.js';
+import { readSide, type SideEvidence } from './side.js';
+import { navigateComparison } from './navigation.js';
 import { readSlots, type SideSlots } from './slots.js';
 
 interface Panel {
@@ -78,20 +79,16 @@ export function RecordedComparison({ source, path, shared, enter }: {
   async function navigate(panel: Panel, index: number, result: SideEvidence) {
     const branch = panel.fork.sides[index]?.request;
     if (active.current !== panel || shared === undefined || branch === undefined || result.status !== 'ready' ||
-        result.link === undefined || !targetBelongsTo(branch, result.link.address, result.link.kind)) return;
-    const ownsIntent = cursorIntent(shared);
-    if (ownsIntent === undefined) return;
+        result.link === undefined) return;
     panel.navigation?.abort();
     const request = new AbortController();
     panel.navigation = request;
     setFailed(undefined);
-    let resolved;
-    try { resolved = await source.resolveAddress(result.link.address, { signal: request.signal }); } catch { /* Present a neutral refusal below. */ }
-    if (active.current !== panel || panel.navigation !== request || request.signal.aborted ||
-        moveOwner.current !== shared.moveTo || !ownsIntent()) return;
-    if (resolved === undefined || !sameAddress(result.link.address, resolved)) { setFailed(index); return; }
-    enter(resolved.drillPath ?? []);
-    shared.moveTo(resolved);
+    await navigateComparison({
+      source, shared, branch, link: result.link, signal: request.signal,
+      current: () => active.current === panel && panel.navigation === request && moveOwner.current === shared.moveTo,
+      enter, unavailable: () => setFailed(index),
+    });
   }
 
   const onComparedSide = openedSource === source && fork?.sides.some(({ request }) =>
