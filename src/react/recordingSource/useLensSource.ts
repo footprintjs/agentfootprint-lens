@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RecordedInvocation } from '../../core/recordingSourceCodec/index.js';
 import type { LensRecordingSource } from './types.js';
 import type { SharedCursor } from '../useSharedCursor.js';
+import { cursorIntent } from '../cursorIntent.js';
 import type { CursorAddress } from '../../core/cursor/sharedCursor.js';
 import { useRecordingSource } from './useRecordingSource.js';
 import { childrenAt, ROOT_SCOPE, samePath, scopeFor } from './scopeModel.js';
@@ -36,6 +37,7 @@ export function useLensSource(source: LensRecordingSource | undefined, drillPath
   }, []);
   const choose = useCallback((request: RecordedInvocation) => {
     if (source === undefined) return;
+    cursorIntent(shared);
     active.current?.abort.abort();
     const interest: Choice = { on: source, request, abort: new AbortController() };
     active.current = interest; setPending(interest); setFailure(undefined); setChooser(undefined); setQuery('');
@@ -46,9 +48,10 @@ export function useLensSource(source: LensRecordingSource | undefined, drillPath
       if (active.current !== interest || latestSource.current !== source || interest.abort.signal.aborted) return;
       active.current = undefined; setPending(undefined); setFailure(source);
     });
-  }, [source, onEnter]);
+  }, [source, onEnter, shared]);
   const drill = useCallback((path: readonly string[]) => {
     if (source === undefined) return;
+    cursorIntent(shared);
     if (path.length === 0) { cancel(); onEnter(ROOT_SCOPE); return; }
     const exact = invocations.filter(value => samePath(value.invocationPath, path) || value.mountRuntimeStageId === path[path.length - 1]);
     if (exact.length === 1) { choose(exact[0]!); return; }
@@ -56,7 +59,7 @@ export function useLensSource(source: LensRecordingSource | undefined, drillPath
     // A recorded composition group in the current scope is not an isolated
     // child. It already reads this scope; no artificial child request exists.
     onEnter(path);
-  }, [source, invocations, cancel, onEnter, choose]);
+  }, [source, invocations, cancel, onEnter, choose, shared]);
   const node = useCallback((id: string) => {
     if (source === undefined) return;
     const exact = direct.filter(value => value.subflowId === id);
@@ -65,6 +68,7 @@ export function useLensSource(source: LensRecordingSource | undefined, drillPath
   }, [source, direct, choose]);
   const navigate = useCallback(async (address: CursorAddress, options?: { readonly signal?: AbortSignal }): Promise<boolean> => {
     if (source === undefined || shared === undefined || options?.signal?.aborted) return false;
+    const ownsIntent = cursorIntent(shared);
     active.current?.abort.abort();
     const interest: Choice = { on: source, abort: new AbortController() };
     active.current = interest; setPending(interest); setFailure(undefined); setChooser(undefined);
@@ -75,7 +79,7 @@ export function useLensSource(source: LensRecordingSource | undefined, drillPath
     catch { /* A foreign structural source has the same fixed unavailable presentation. */ }
     finally { options?.signal?.removeEventListener('abort', abort); }
     if (active.current !== interest || latestSource.current !== source) return false;
-    if (interest.abort.signal.aborted) { active.current = undefined; setPending(undefined); return false; }
+    if (interest.abort.signal.aborted || ownsIntent?.() === false) { active.current = undefined; setPending(undefined); return false; }
     active.current = undefined; setPending(undefined);
     if (resolved === undefined) { setFailure(source); return false; }
     onEnter(resolved.drillPath ?? ROOT_SCOPE); shared.moveTo(resolved); return true;
