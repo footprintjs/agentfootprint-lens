@@ -31,7 +31,9 @@ const Withheld: React.FC<{ state: BranchSectionState | undefined }> = ({ state }
   );
 
 export interface CompareBranchesPanelProps {
-  readonly columns: readonly BranchColumn[];
+  readonly columns?: readonly BranchColumn[];
+  readonly saved?: readonly React.ReactNode[];
+  readonly close?: React.ReactNode;
   readonly diffEnabled?: boolean;
   readonly onToggleDiff?: () => void;
   readonly pinnedColumnId?: string;
@@ -41,18 +43,20 @@ export interface CompareBranchesPanelProps {
 const SECTIONS = ['System', 'Messages', 'Tools', 'Response'] as const;
 
 export const CompareBranchesPanel: React.FC<CompareBranchesPanelProps> = ({
-  columns,
+  columns = [],
+  saved,
+  close,
   diffEnabled = false,
   onToggleDiff,
   pinnedColumnId,
   onPin,
 }) => {
   ensureLensStyles();
-  if (columns.length === 0) return null;
+  if (columns.length === 0 && saved === undefined) return null;
 
   return (
     <div className="lens-compare-branches" data-diff={diffEnabled} role="region" aria-label="Compare branches">
-      <header className="lens-compare-branches__toolbar">
+      <header className="lens-compare-branches__toolbar">{close}{saved === undefined && (
         <button
           type="button"
           aria-pressed={diffEnabled}
@@ -60,10 +64,10 @@ export const CompareBranchesPanel: React.FC<CompareBranchesPanelProps> = ({
           onClick={onToggleDiff}
         >
           {diffEnabled ? 'Hide diff' : 'Show diff'}
-        </button>
+        </button>)}
       </header>
       <div className="lens-compare-branches__grid">
-        {columns.map((col) => {
+        {saved ?? columns.map((col) => {
           const isPinned = col.branchId === pinnedColumnId;
           return (
             <article

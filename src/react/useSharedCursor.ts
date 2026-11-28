@@ -30,7 +30,7 @@
  * run) drops the held address; the default applies again. Positions per axis
  * are computed once per recorder and axis.
  */
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { cursorForTarget, type CursorAddress, type SharedCursorTarget } from '../core/cursor/sharedCursor.js';
 import { resolveSourcePrefix, type SourcePrefixResolution } from '../core/cursor/sourcePrefix.js';
@@ -39,6 +39,7 @@ import type { CursorPosition } from '../core/group/cursorPositionsAtDrill.js';
 import { scrubAxisFor } from '../core/group/scrubAxisFor.js';
 import type { LensRecorder } from '../core/LensRecorder.js';
 import type { LensCursorAt } from './useLensCursor.js';
+import { bindCursorIntent } from './cursorIntent.js';
 
 export type SharedAxis = 'step' | 'group';
 
@@ -133,14 +134,22 @@ export function useSharedCursor(recorder: LensRecorder | undefined, snapshot?: u
     [recorder, axes, options?.scopePositions],
   );
 
+  const intent = useRef(0);
   const moveTo = useCallback(
     (next: CursorAddress): void => {
-      setHeld({ on: recorder, target: { kind: 'stage', address: next } });
+      intent.current++;
+    setHeld({ on: recorder, target: { kind: 'stage', address: next } });
     },
     [recorder],
   );
 
+  bindCursorIntent(moveTo, () => {
+    const own = ++intent.current;
+    return () => intent.current === own;
+  });
+
   const selectSourcePrefix = useCallback((position: unknown): SourcePrefixResolution => {
+    intent.current++;
     // A native load can publish between this render and an explicit action's
     // continuation. Read that recorder's latest admitted snapshot without
     // waiting for React to commit its subscription render.

@@ -148,7 +148,7 @@ export const LENS_STYLESHEET = `
 }
 .lens-compare-branches__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 8px;
 }
 .lens-compare-branches__column {

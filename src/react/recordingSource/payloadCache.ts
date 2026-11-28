@@ -30,7 +30,8 @@ export interface PayloadCache {
   /** Hold `request`'s payloads until `signal` aborts (or, with no signal, until they settle). Never rejects: the outcome is in `view()`. */
   want(request: RecordedInvocation, signal?: AbortSignal): Promise<void>;
   /** Payloads that an explicit child load's reply carried. */
-  put(id: string, payloads: RecordedInvocationPayloads | null): void;
+  put(id: string, payloads: RecordedInvocationPayloads | null, verified?: boolean): void;
+  verified(id: string): RecordedInvocationPayloads | null | undefined;
   view(): PayloadCacheView;
   dispose(): void;
 }
@@ -39,6 +40,7 @@ interface Entry {
   status: 'loading' | 'ready' | 'error';
   payloads: RecordedInvocationPayloads | null;
   leases: number;
+  verified?: boolean;
   used: number;
   fetch?: AbortController;
   settled: Promise<void>;
@@ -52,6 +54,7 @@ export function createPayloadCache(options: {
   readonly read: (request: RecordedInvocation, signal: AbortSignal) => unknown;
   /** Called after every change `view()` can see. */
   readonly changed: () => void;
+  readonly verifiesOwner?: (request: RecordedInvocation, reply: unknown) => boolean;
 }): PayloadCache {
   const entries = new Map<string, Entry>();
   let tick = 0, disposed = false;
@@ -74,9 +77,9 @@ export function createPayloadCache(options: {
       options.changed();
     }, 0);
   };
-  const settle = (id: string, entry: Entry, status: 'ready' | 'error', payloads: RecordedInvocationPayloads | null) => {
+  const settle = (id: string, entry: Entry, status: 'ready' | 'error', payloads: RecordedInvocationPayloads | null, verified = false) => {
     if (disposed || entries.get(id) !== entry || entry.status !== 'loading') return;
-    entry.status = status; entry.payloads = payloads; delete entry.fetch;
+    entry.status = status; entry.payloads = payloads; entry.verified = verified; delete entry.fetch;
     trim(); options.changed();
   };
   const start = (request: RecordedInvocation): Entry => {
@@ -90,7 +93,7 @@ export function createPayloadCache(options: {
         // A malformed `payloads` member fails the read; it is never kept in part.
         // So does a reply that is another invocation's: its payloads are never kept under this one.
         try { payloads = admit(reply, request); } catch { settle(id, entry, 'error', null); return; }
-        settle(id, entry, 'ready', payloads);
+        settle(id, entry, 'ready', payloads, options.verifiesOwner?.(request, reply));
       }, () => {
         // A cancelled read is not a failure: its entry is already gone.
         if (!fetch.signal.aborted) settle(id, entry, 'error', null);
@@ -112,13 +115,17 @@ export function createPayloadCache(options: {
       if (fresh) options.changed();
       return held.settled;
     },
-    put(id, payloads) {
+    verified(id) {
+      const entry = entries.get(id);
+      return entry?.status === 'ready' && entry.verified === true ? entry.payloads : undefined;
+    },
+    put(id, payloads, verified = false) {
       if (disposed) return;
       const entry = entries.get(id);
-      if (entry === undefined) entries.set(id, { status: 'ready', payloads, leases: 0, used: ++tick, settled: SETTLED });
+      if (entry === undefined) entries.set(id, { status: 'ready', payloads, verified, leases: 0, used: ++tick, settled: SETTLED });
       else {
         entry.fetch?.abort(); delete entry.fetch;
-        entry.status = 'ready'; entry.payloads = payloads; entry.used = ++tick;
+        entry.status = 'ready'; entry.payloads = payloads; entry.verified = verified; entry.used = ++tick;
       }
       trim(); options.changed();
     },

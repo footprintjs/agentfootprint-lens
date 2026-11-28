@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Saved recordings with an exact two-member Parallel root can compare the branches and open each recorded response in replay. Unavailable branch evidence is shown independently.
+
 ## [0.94.0] - 2026-11-28
 
 ### Added

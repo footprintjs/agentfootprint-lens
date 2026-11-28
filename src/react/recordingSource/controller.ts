@@ -1,3 +1,4 @@
+import { bindVerifiedPayloads, hasExactPayloadOwner } from './verifiedPayloads.js';
 import * as native from 'footprint-explainable-ui';
 import type { RecordingSource, RecordingSourceOptions, SubflowLoadState } from 'footprint-explainable-ui';
 import { observeRecordingWithSnapshot, type RecordedSnapshot, type Recording } from '../../core/observeRecording.js';
@@ -61,13 +62,14 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
     capacity,
     read: (request, signal) => options.loadSubflow(request, { signal }),
     changed: () => publish(),
+    verifiesOwner: (request, reply) => hasExactPayloadOwner(base, request, reply),
   });
   // An explicit drill's payloads wait until the renderer admits that child,
   // and are kept only from the requested invocation's own reply.
-  const drilled = new Map<string, ReturnType<typeof splitReply>['payloads']>();
+  const drilled = new Map<string, { readonly payloads: ReturnType<typeof splitReply>['payloads']; readonly verified: boolean }>();
   const admitReply = (selected: RecordedInvocation, reply: unknown): unknown => {
     const split = splitReply(reply);
-    if (replyBelongsTo(reply, selected)) drilled.set(selected.mountRuntimeStageId, split.payloads);
+    if (replyBelongsTo(reply, selected)) drilled.set(selected.mountRuntimeStageId, { payloads: split.payloads, verified: hasExactPayloadOwner(base, selected, reply) });
     else drilled.delete(selected.mountRuntimeStageId);
     return split.forward;
   };
@@ -80,7 +82,7 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
     try {
       for (const [id, held] of [...drilled]) {
         const now = status.get(id);
-        if (now === 'ready') { drilled.delete(id); payloads.put(id, held); }
+        if (now === 'ready') { drilled.delete(id); payloads.put(id, held.payloads, held.verified); }
         else if (now !== 'loading' && now !== 'preparing') drilled.delete(id);
       }
     } finally { batching = false; }
@@ -290,6 +292,12 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
       disposed = true; off(); source.dispose(); observed.recorder.detach(); listeners.clear(); axes.clear(); overlays.clear(); payloads.dispose(); drilled.clear();
     },
   };
+  bindVerifiedPayloads(controller, async (request, signal) => {
+    const selected = byPath.get(source.getKey(request.invocationPath));
+    if (selected === undefined || selected !== request || signal.aborted) return undefined;
+    await payloads.want(selected, signal);
+    return signal.aborted ? undefined : payloads.verified(selected.mountRuntimeStageId);
+  });
   return controller;
 }
 
