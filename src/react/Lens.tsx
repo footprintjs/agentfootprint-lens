@@ -1161,25 +1161,6 @@ function buildToolDescriptions(
   }, new Map<string, string>());
 }
 
-function sliceTreeByOffset(root: RunTreeNode, cutoffMs: number): RunTreeNode {
-  const walk = (n: RunTreeNode): RunTreeNode | null => {
-    if (n.startOffsetMs > cutoffMs) return null;
-    const children = n.children
-      .map(walk)
-      .filter((c): c is RunTreeNode => c !== null);
-    const endMs =
-      n.durationMs !== undefined ? n.startOffsetMs + n.durationMs : undefined;
-    const stillRunning = endMs === undefined || endMs > cutoffMs;
-    return {
-      ...n,
-      children,
-      status: stillRunning ? "running" : n.status,
-      durationMs: stillRunning ? undefined : n.durationMs,
-    };
-  };
-  return walk(root) ?? root;
-}
-
 // ─── Engineer view ────────────────────────────────────────────
 
 const EngineerView: React.FC<{
