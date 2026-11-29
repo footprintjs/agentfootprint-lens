@@ -33,8 +33,8 @@ import {
   selectAgentInstances,
   selectHops,
 } from "../core/selectors/index.js";
-import { commentaryEventSequences, hopEventSequences, readRunIO } from "../core/selectors/replayEventSequences.js";
-import { replayStatusThrough } from "../core/selectors/replayStatus.js";
+import { hopEventSequences, readRunIO } from "../core/selectors/replayEventSequences.js";
+import { useReplaySummary } from "./hooks/useReplaySummary.js";
 import { LensFlow, type LensFlowProps } from "./LensFlow.js";
 import { SummaryCard } from "./SummaryCard.js";
 import { CopyForLLMButton } from "./copyForLLM/CopyForLLMButton.js";
@@ -634,7 +634,6 @@ const StageLens: React.FC<LensProps> = ({
   useLensRecorder(recorder);
   const tree = recorder.selectRunTree();
   const log = recorder.selectEventLog();
-  const runSummary = recorder.selectSummary();
 
   // Tool-choice margins (RFC-002 C7) — async lazy-scoring read keyed on
   // the log tick. No-ops entirely when the consumer didn't pass the
@@ -939,19 +938,9 @@ const StageLens: React.FC<LensProps> = ({
   // by Commentary cutoff, chart highlight, Trace sync.
   const cursorRuntimeStageId: string =
     cursorPositions[focusStep]?.runtimeStageId ?? '';
-  const replay = recorder.isReplay();
-  const commentarySeqs = useMemo(() => commentaryEventSequences(cursorPositions, log), [cursorPositions, log]);
-  // The root's latest stop includes lifecycle events after its last commit.
-  // For earlier or drilled stops, use the same admitted cutoff as the timeline.
-  const atReplayEnd = drillPath.length === 0 && focusStep === maxStep;
-  const replaySeq = (atReplayEnd ? log[log.length - 1]?.seq : commentarySeqs[focusStep]) ?? -1;
-  const replayStatus = replay
-    ? replayStatusThrough(log, replaySeq)
-      ?? (atReplayEnd ? runSummary.status : 'running')
-    : undefined;
-  const summary = replayStatus === undefined
-    ? runSummary
-    : { ...runSummary, status: replayStatus, paused: replayStatus === 'paused' };
+  const { summary, commentarySeqs } = useReplaySummary(
+    recorder, log, cursorPositions, focusStep, drillPath.length === 0 && focusStep === maxStep,
+  );
 
   // `theme.mode` applies eui's full light/dark preset as `--fp-*` vars, plus
   // the lens-only palettes eui has no cousin for (elevated surface, edge kinds,
