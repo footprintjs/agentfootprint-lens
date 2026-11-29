@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { observeRecording, type Recording } from '../core/observeRecording.js';
+import { scrubAxisFor } from '../core/group/scrubAxisFor.js';
 import { lensRecorder } from '../core/LensRecorder.js';
 import { Lens } from './Lens.js';
 
@@ -112,5 +113,43 @@ describe('<Lens> over a recording — the moments rail', () => {
     const { container } = render(<Lens recorder={lensRecorder()} view="engineer" />);
 
     expect(container.textContent).toMatch(/run a sample to see what happened/);
+  });
+});
+
+describe('<Lens> saved status', () => {
+  it.each([
+    { resumed: false, latest: 'Paused' },
+    { resumed: true, latest: 'OK' },
+  ])('shows $latest at the end and retains the earlier gate when scrubbing back', ({ resumed, latest }) => {
+    const saved = recording('recorded-turn.json');
+    const events = saved.events ?? [];
+    const start = events.find(event => event.type === 'agentfootprint.agent.turn_start')!;
+    const end = events.find(event => event.type === 'agentfootprint.agent.turn_end');
+    if (end?.type !== 'agentfootprint.agent.turn_end') throw new Error('The fixture needs a terminal turn');
+    const gateMeta = { ...start.meta, runtimeStageId: 'tool-calls/approval#paused', turnIndex: 1 };
+    const { recorder } = observeRecording({
+      ...saved,
+      events: [
+        start,
+        { type: 'agentfootprint.pause.request', meta: gateMeta, payload: { reason: 'approval', questionPayload: {} } },
+        { ...end, meta: { ...end.meta, turnIndex: 2 }, payload: { ...end.payload, turnIndex: 2 } },
+        { type: 'agentfootprint.pause.resume', meta: { ...gateMeta, runtimeStageId: 'tool-calls/approval#resumed', turnIndex: 2 }, payload: { pausedDurationMs: 0, resumeInput: {} } },
+        ...(resumed ? [
+          { type: 'agentfootprint.pause.resume' as const, meta: { ...gateMeta, runtimeStageId: 'tool-calls/approval#resumed' }, payload: { pausedDurationMs: 0, resumeInput: {} } },
+          { ...end, meta: { ...end.meta, turnIndex: 1 }, payload: { ...end.payload, turnIndex: 1 } },
+        ] : []),
+      ],
+    });
+    const positions = scrubAxisFor(recorder, 'step');
+    const gate = positions.findIndex(position => position.runtimeStageId === 'tool-calls#22');
+    expect(gate).toBeGreaterThan(0);
+    const mounted = render(<Lens recorder={recorder} />);
+    const status = () => mounted.getByText('Status', { exact: true }).nextElementSibling?.textContent;
+    expect(status()).toBe(latest);
+
+    mounted.rerender(<Lens recorder={recorder} step={gate} />);
+    expect(status()).toBe('Paused');
+    mounted.rerender(<Lens recorder={recorder} step={0} />);
+    expect(status()).toBe('Running');
   });
 });

@@ -33,7 +33,8 @@ import {
   selectAgentInstances,
   selectHops,
 } from "../core/selectors/index.js";
-import { commentaryEventSequences, hopEventSequences, readRunIO } from "../core/selectors/replayEventSequences.js";
+import { hopEventSequences, readRunIO } from "../core/selectors/replayEventSequences.js";
+import { useReplaySummary } from "./hooks/useReplaySummary.js";
 import { LensFlow, type LensFlowProps } from "./LensFlow.js";
 import { SummaryCard } from "./SummaryCard.js";
 import { CopyForLLMButton } from "./copyForLLM/CopyForLLMButton.js";
@@ -633,7 +634,6 @@ const StageLens: React.FC<LensProps> = ({
   useLensRecorder(recorder);
   const tree = recorder.selectRunTree();
   const log = recorder.selectEventLog();
-  const summary = recorder.selectSummary();
 
   // Tool-choice margins (RFC-002 C7) — async lazy-scoring read keyed on
   // the log tick. No-ops entirely when the consumer didn't pass the
@@ -938,6 +938,9 @@ const StageLens: React.FC<LensProps> = ({
   // by Commentary cutoff, chart highlight, Trace sync.
   const cursorRuntimeStageId: string =
     cursorPositions[focusStep]?.runtimeStageId ?? '';
+  const { summary, commentarySeqs } = useReplaySummary(
+    recorder, log, cursorPositions, focusStep, drillPath.length === 0 && focusStep === maxStep,
+  );
 
   // `theme.mode` applies eui's full light/dark preset as `--fp-*` vars, plus
   // the lens-only palettes eui has no cousin for (elevated surface, edge kinds,
@@ -1043,6 +1046,7 @@ const StageLens: React.FC<LensProps> = ({
       onDrillTo={changeDrill}
       syncMap={syncMap}
       cursorPositions={cursorPositions}
+      commentarySeqs={commentarySeqs}
       cursorRuntimeStageId={cursorRuntimeStageId}
       granularity={granularity}
       tagPicker={{ legend, picked: pickedTags, onPick: setPickedTags }}
@@ -1146,25 +1150,6 @@ function buildToolDescriptions(
   }, new Map<string, string>());
 }
 
-function sliceTreeByOffset(root: RunTreeNode, cutoffMs: number): RunTreeNode {
-  const walk = (n: RunTreeNode): RunTreeNode | null => {
-    if (n.startOffsetMs > cutoffMs) return null;
-    const children = n.children
-      .map(walk)
-      .filter((c): c is RunTreeNode => c !== null);
-    const endMs =
-      n.durationMs !== undefined ? n.startOffsetMs + n.durationMs : undefined;
-    const stillRunning = endMs === undefined || endMs > cutoffMs;
-    return {
-      ...n,
-      children,
-      status: stillRunning ? "running" : n.status,
-      durationMs: stillRunning ? undefined : n.durationMs,
-    };
-  };
-  return walk(root) ?? root;
-}
-
 // ─── Engineer view ────────────────────────────────────────────
 
 const EngineerView: React.FC<{
@@ -1213,6 +1198,7 @@ const EngineerView: React.FC<{
    *  expose direct sub-groups or commits. See
    *  `memory/lens_v0_1_one_cursor_architecture.md`. */
   cursorPositions: readonly import("../core/group/cursorPositionsAtDrill.js").CursorPosition[];
+  commentarySeqs: readonly number[];
   /** runtimeStageId of the current slider position. Drives chart-box
    *  highlight + commentary cutoff. */
   cursorRuntimeStageId: string;
@@ -1273,6 +1259,7 @@ const EngineerView: React.FC<{
   onDrillTo,
   syncMap,
   cursorPositions,
+  commentarySeqs,
   cursorRuntimeStageId,
   toolChoice,
   granularity,
@@ -1491,7 +1478,6 @@ const EngineerView: React.FC<{
     [bands, activeBandIdx, cursorPositions, syncMap],
   );
   const stepToEventSeq = useMemo(() => hopEventSequences(hops, log), [hops, log]);
-  const commentarySeqs = useMemo(() => commentaryEventSequences(cursorPositions, log), [cursorPositions, log]);
 
   const focusedSeq = useMemo<number>(() => {
     const v = commentarySeqs[focusStep];

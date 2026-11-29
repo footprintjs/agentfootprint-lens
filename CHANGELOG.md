@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Saved Lens replay shows the status at the selected position, including paused gates and completed turns after a resume.
+
 ## [0.95.0] - 2026-11-28
 
 - Saved recordings with an exact two-member Parallel root can compare the branches and open each recorded response in replay. Unavailable branch evidence is shown independently.
