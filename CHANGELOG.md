@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.95.1] - 2026-11-28
+
 ### Fixed
 
 - Saved Lens replay shows the status at the selected position, including paused gates and completed turns after a resume.
