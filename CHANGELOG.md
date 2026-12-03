@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The saved child Served panel shows Fold facts at the selected call, including recorded redaction, or explains when the fold could not be read.
+
 ## [0.95.1] - 2026-11-28
 
 ### Fixed

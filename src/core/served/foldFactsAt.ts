@@ -58,6 +58,8 @@ export interface FoldFacts {
   /** The message the fold threw with, when it could not run at all. Every
    *  fact above is then absent; the receipt and the view are unaffected. */
   readonly foldError?: string;
+  /** The selected child fold could not be read from the admitted recording. */
+  readonly foldUnavailable?: string;
   readonly iteration?: number;
   readonly currentSkillId?: string;
   readonly stepPointer?: unknown;
