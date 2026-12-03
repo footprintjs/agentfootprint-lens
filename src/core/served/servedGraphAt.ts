@@ -297,7 +297,9 @@ function heldNodes(fold: FoldFacts): readonly HeldNode[] {
       ? node('basis', undefined, 'not-on-record')
       : node('basis', fold.basis, 'reconstructed'),
   );
-  out.push(node('redacted', fold.redacted, 'reconstructed'));
+  out.push(fold.foldUnavailable === undefined
+    ? node('redacted', fold.redacted, 'reconstructed')
+    : node('redacted', undefined, 'not-on-record'));
   if (fold.skipped !== undefined) out.push(node('skipped', fold.skipped, 'damaged'));
   if (fold.foldError !== undefined) out.push(node('foldError', fold.foldError, 'damaged'));
   return Object.freeze(out);

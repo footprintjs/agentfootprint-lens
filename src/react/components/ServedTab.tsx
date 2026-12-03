@@ -981,10 +981,10 @@ function FoldSection({ fold }: { fold: FoldFacts }): React.ReactElement {
       {/* A fold that could not run, or rows it could not read: printed as
           data beside the Damaged badge. The receipt, the view and the one
           cursor are unaffected — only the fold's own facts are absent. */}
-      {fold.foldError !== undefined && (
+      {(fold.foldUnavailable ?? fold.foldError) !== undefined && (
         <DataLine label={LABELS.foldUnavailable} testId="served-fold-error">
-          <Badge check={{ status: 'damaged' }} />
-          <span style={monoMutedStyle}>{fold.foldError}</span>
+          <Badge check={{ status: fold.foldUnavailable === undefined ? 'damaged' : 'not-on-record' }} />
+          <span style={monoMutedStyle}>{fold.foldUnavailable ?? fold.foldError}</span>
         </DataLine>
       )}
       {fold.skipped !== undefined && (

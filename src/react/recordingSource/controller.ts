@@ -12,6 +12,7 @@ import type { LensRecordedModelInputReader, LensRecordingLoad, LensRecordingSour
 import { recordedModelCallAddress } from '../../core/recordedModelInput/address.js';
 import { isReceiptShaped } from '../../core/served/receiptShape.js';
 import { verify } from '../../core/served/verify.js';
+import { recordedChildFold } from './modelInput/recordedChildFold.js';
 
 export interface LensRecordingSourceOptions {
   readonly root: unknown;
@@ -246,7 +247,8 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
               epoch: read.view.epoch, callRuntimeStageId: exact.runtimeStageId, commitIdx: exact.commitIdx,
               view: read.view, betweenCalls: false, ...(receipt !== undefined && { receipt }),
             },
-            fold: { redacted: false, present: [] },
+            fold: recordedChildFold(currentSnapshot,
+              child === currentSnapshot.subflowResults?.[request.mountRuntimeStageId] ? child : undefined, exact),
             checks: verify(read.view, receipt, exact.engineRunId),
           };
         } catch {
