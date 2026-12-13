@@ -116,6 +116,31 @@ describe('controlled (`step` passed)', () => {
     expect(onStepChange).not.toHaveBeenCalled();
   });
 
+  it('keeps the host projection when Flow at its last commit becomes a shorter Why axis', () => {
+    const onStepChange = vi.fn();
+    const { result, rerender } = setup({ controlledStep: 20, maxStep: 20, onStepChange });
+    // The same final commit appears at step 10. Step 11 is a later group close.
+    rerender({ controlledStep: 10, maxStep: 11 });
+    expect(result.current.step).toBe(10);
+    expect(result.current.isLive).toBe(false);
+    expect(onStepChange).not.toHaveBeenCalled();
+    rerender({ controlledStep: 10, maxStep: 12 });
+    expect(onStepChange).not.toHaveBeenCalled();
+    // A later explicit move to the new edge opts back into following.
+    rerender({ controlledStep: 12, maxStep: 12 });
+    rerender({ controlledStep: 12, maxStep: 13 });
+    expect(onStepChange).toHaveBeenCalledTimes(1);
+    expect(onStepChange.mock.calls[0]?.[0]).toBe(13);
+  });
+
+  it('honors a host move away from the tail even when more commits arrive with it', () => {
+    const onStepChange = vi.fn();
+    const { result, rerender } = setup({ controlledStep: 4, maxStep: 4, onStepChange });
+    rerender({ controlledStep: 1, maxStep: 5 });
+    expect(result.current.step).toBe(1);
+    expect(onStepChange).not.toHaveBeenCalled();
+  });
+
   it('asks a host sitting at the live edge to advance, once per new step', () => {
     const onStepChange = vi.fn();
     const { rerender } = setup({ controlledStep: 4, maxStep: 4, onStepChange });

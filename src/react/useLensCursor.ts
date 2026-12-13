@@ -235,21 +235,18 @@ export function useLensCursor({
     notify(to.step, to.clamped);
   }, [controlledStep, notify]);
 
-  // Controlled mode: re-derive the follow-live mode whenever the HOST sets a
-  // value (an echo of our own move re-derives to the same answer). Deliberately
-  // NOT keyed on `maxStep` — a host sitting on the live edge must keep
-  // following as the axis grows under it.
+  // A host can move the cursor and change the axis in the same render.
+  // Honor its new step before following the previous axis's live edge.
+  // An unchanged step at the live edge still follows a growing axis.
+  const previousControl = useRef<number | undefined>(undefined);
   useEffect(() => {
+    const hostChanged = !Object.is(previousControl.current, controlledStep);
+    previousControl.current = axisCursor === undefined ? controlledStep : undefined;
     if (axisCursor !== undefined) return;
-    if (controlledStep === undefined) return;
-    setAutoAdvance(clampStep(controlledStep, maxRef.current) >= maxRef.current);
-  }, [axisCursor, controlledStep]);
-
-  // Follow the live edge. The shipped lens did this with a bare
-  // `setFocusStep(maxStep)` — a mover that told nobody. It goes through the
-  // same funnel now, so a host that follows the cursor sees the run advance.
-  useEffect(() => {
-    if (axisCursor !== undefined) return;
+    if (controlledStep !== undefined && hostChanged) {
+      setAutoAdvance(step === maxStep);
+      return;
+    }
     if (!autoAdvance) return;
     if (step === maxStep) return;
     if (controlledStep === undefined) setInternalStep(maxStep);
