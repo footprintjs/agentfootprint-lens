@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { profile } from './profile.mjs';
 import { checkStage } from './check-stage.mjs';
 
+const source = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const versions = {
-  'agentfootprint-lens': '0.96.0',
+  'agentfootprint-lens': source.version,
   agentfootprint: '21.0.0',
   'footprint-explainable-ui': '4.0.0',
   footprintjs: '14.11.0',
@@ -12,7 +14,7 @@ const versions = {
 };
 
 function fixture() {
-  const root = profile({ name: 'agentfootprint-lens', version: versions['agentfootprint-lens'] }, versions.agentfootprint);
+  const root = profile(source, versions.agentfootprint);
   const packages = { '': structuredClone(root) };
   const proof = {};
   for (const [i, [name, version]] of Object.entries(versions).entries()) {
@@ -37,7 +39,7 @@ for (const [reason, change] of Object.entries({
   'crossed renderer and reader bytes': f => { f.proof['footprint-explainable-ui'] = f.proof.foottrace; },
   'linked Lens': f => { f.lock.packages['node_modules/agentfootprint-lens'].link = true; },
   'published Lens instead of the local archive': f => {
-    f.lock.packages['node_modules/agentfootprint-lens'].resolved = 'https://registry.npmjs.org/agentfootprint-lens/-/agentfootprint-lens-0.96.0.tgz';
+    f.lock.packages['node_modules/agentfootprint-lens'].resolved = 'https://registry.npmjs.org/agentfootprint-lens/-/agentfootprint-lens-' + source.version + '.tgz';
   },
   'second reader': f => { f.lock.packages['node_modules/agentfootprint/node_modules/foottrace'] = f.lock.packages['node_modules/foottrace']; },
 })) {
