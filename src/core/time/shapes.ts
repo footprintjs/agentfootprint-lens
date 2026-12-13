@@ -120,6 +120,7 @@ export interface TimeCandidateShape {
 /** `ReadingChoice` — how a mention's reading settled. */
 export type ReadingChoiceShape =
   | { readonly by: 'only'; readonly candidate: number }
+  | { readonly by: 'proven'; readonly candidate: 0 }
   | { readonly by: 'policy'; readonly candidate: number; readonly policy: object }
   | {
       readonly by: 'open';

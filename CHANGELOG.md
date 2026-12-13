@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `ReadingChoiceShape` now includes the recorded `proven` choice for candidate zero. Consumers with exhaustive switches should handle this case. A recorded choice does not grant permission to reuse a lookback.
+
 ## [0.95.2] - 2026-12-03
 
 ### Fixed
