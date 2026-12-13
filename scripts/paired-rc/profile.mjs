@@ -15,19 +15,13 @@ export function project(source) {
     'wrong source package or version');
   const peers = source.peerDependencies;
   const dev = source.devDependencies;
-  assert.equal(peers.agentfootprint, '^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0', 'agent peer baseline');
+  assert.equal(peers.agentfootprint, '^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || 21.0.0-rc.0', 'agent peer baseline');
   assert.equal(dev.agentfootprint, '15.0.0', 'agent dev baseline');
-  assert.equal(peers.foottrace, '^2.3.2', 'reader baseline');
-  assert.equal(peers['footprint-explainable-ui'], '>=0.34.0 <1.0.0 || ^1.0.0 || ^2.0.0 || ^3.0.0', 'renderer baseline');
+  assert.equal(peers.foottrace, '^2.3.2 || ^3.3.1', 'reader baseline');
+  assert.equal(peers['footprint-explainable-ui'], '>=0.34.0 <1.0.0 || ^1.0.0 || ^2.0.0 || ^3.0.0 || 4.0.0-rc.1', 'renderer baseline');
   return {
     ...source,
     private: true,
-    peerDependencies: {
-      ...peers,
-      agentfootprint: peers.agentfootprint + ' || ' + candidates.agentfootprint,
-      'footprint-explainable-ui': peers['footprint-explainable-ui'] + ' || ' + candidates['footprint-explainable-ui'],
-      foottrace: peers.foottrace + ' || ^3.3.1',
-    },
     devDependencies: { ...dev, ...candidates },
   };
 }
