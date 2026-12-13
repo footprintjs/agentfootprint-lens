@@ -13,6 +13,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 
 import { foldTimeRows, spellMs } from '../../src/core/time/timeRows.js';
 import { LABELS } from '../../src/core/time/labels.js';
+import type { ReadingChoiceShape } from '../../src/core/time/shapes.js';
 import { TimeBand } from '../../src/react/components/TimeBand.js';
 import fixtures from './fixtures/time-rows.json';
 import fixtures18 from './fixtures/time-rows-18.json';
@@ -69,6 +70,22 @@ describe('the time-reading row', () => {
     expect(el).toHaveTextContent(row.tzdata);
     expect(within(el).getAllByTestId('time-candidate')).toHaveLength(row.candidates.length);
     expect(el).toHaveAttribute('data-choice', 'only');
+  });
+
+  it('shows a recorded proven choice without treating it as a human answer', () => {
+    const choice = { by: 'proven', candidate: 0 } as const satisfies ReadingChoiceShape;
+    const reading = {
+      ...rowOf(S.widened!, 'time-reading'),
+      choice,
+      qualifiedLookback: { receipt: 'synthetic-receipt', inputPosition: 0, clockNow: '2026-12-01T00:00:00Z' },
+    };
+    render(<TimeBand rows={[reading]} />);
+    const el = screen.getByTestId('time-reading');
+    expect(el).toHaveAttribute('data-choice', 'proven');
+    expect(el).toHaveTextContent('proven #0');
+    expect(el).toHaveAttribute('data-settled', '');
+    expect(within(el).queryByTestId('time-reading-answer')).toBeNull();
+    expect(el).not.toHaveTextContent('synthetic-receipt');
   });
 
   it('an open reading names the candidates left and the questions only the person can settle', () => {

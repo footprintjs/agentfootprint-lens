@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.96.0] - 2026-12-13
+
+### Added
+
+- Support AgentFootprint 21 with Explainable UI 4, FootPrintJS 14.11 and Foottrace 3.3.1. Existing development pins and older peer ranges remain available.
+
+### Fixed
+
+- Honor a changed controlled step when switching axes, even if the previous axis was following the live edge.
+- `ReadingChoiceShape` now includes the recorded `proven` choice for candidate zero. Consumers with exhaustive switches should handle this case. A recorded choice does not grant permission to reuse a lookback.
+
 ## [0.95.2] - 2026-12-03
 
 ### Fixed

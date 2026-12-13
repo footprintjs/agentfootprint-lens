@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+// The source lock stays on the supported development floor. Install the
+// release archive, with its unmodified manifest, in a separate consumer.
+export function profile(source, agent) {
+  assert.equal(source.name, 'agentfootprint-lens');
+  assert.match(source.version, /^0\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
+  assert.ok(!source.private);
+  assert.match(agent, /^21\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
+  return {
+    name: 'lens-release-check',
+    private: true,
+    devDependencies: {
+      'agentfootprint-lens': 'file:agentfootprint-lens-' + source.version + '.tgz',
+      agentfootprint: agent,
+      'footprint-explainable-ui': '4.0.0',
+      footprintjs: '14.11.0',
+      foottrace: '3.3.1',
+      '@xyflow/react': '12.10.2',
+      react: '18.3.1',
+      'react-dom': '18.3.1',
+    },
+  };
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const source = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  console.log(JSON.stringify(profile(source, process.argv[2]), null, 2));
+}

@@ -29,13 +29,21 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 ## 30-second quick start
 
 ```bash
-npm install agentfootprint agentfootprint-lens footprintjs foottrace
+npm install agentfootprint@^21.0.0 agentfootprint-lens@0.96.0 footprintjs@^14.11.0 \
+  foottrace@^3.3.1 footprint-explainable-ui@^4.0.0 @xyflow/react@^12
+npm ls foottrace --all
 ```
 
-### Runtime peers: AgentFootprint 15–20, FootPrint 14 and Foottrace 2.3.2
+### Choosing compatible runtime packages
 
-Update the runtime packages together: `agentfootprint ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0`,
-`footprintjs ^14.0.0` and `foottrace ^2.3.2`. The committed development lock
+Use AgentFootprint 21 with FootPrintJS 14.11 or newer in major 14, Explainable UI 4
+and Foottrace 3.3.1 or newer in major 3. Verify that the runtime and renderer
+resolve one shared copy of Foottrace. The 21.x peer range begins at 21.0.0
+and includes 21.1.0.
+
+For existing integrations on AgentFootprint 15 through 20, retain a compatible
+FootPrintJS 14, Foottrace 2.3.2 or newer in major 2 and the matching renderer.
+The committed development lock
 selects the published versions 15.0.0, 14.0.0 and 2.3.2. Node.js 22 or newer
 and React 18 or 19 remain required. Older saved recordings retain their
 existing readers, fixtures and goldens. For recorded Context types and array
@@ -56,7 +64,7 @@ renderer versions and the separately reviewed renderer archive. Hosted CI verifi
 registry archives against their committed lock entries, compares installed
 files and checks that the runtime uses one physical Foottrace package.
 
-The renderer peer is `footprint-explainable-ui >=0.34.0 <1.0.0 || ^1.0.0 || ^2.0.0`.
+The renderer peer is `footprint-explainable-ui >=0.34.0 <1.0.0 || ^1.0.0 || ^2.0.0 || ^3.0.0 || ^4.0.0`.
 Its minimum supplies the renderer APIs used by Lens. Public imports from
 `agentfootprint-lens`, `/core`, `/why`, `/skillgraph`, and `/context` stay the
 same. Flow Lens's separate `/record` door is tested independently.
