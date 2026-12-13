@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.96.0] - 2026-12-13
+
 ### Added
 
-- Allow AgentFootprint 21.0.0-rc.0 with Explainable UI 4.0.0-rc.1, FootPrintJS 14.11.0 and Foottrace 3.3.1 for paired compatibility testing. Previous peers and development pins remain supported.
+- Support AgentFootprint 21 with Explainable UI 4, FootPrintJS 14.11 and Foottrace 3.3.1. Existing development pins and older peer ranges remain available.
 
 ### Fixed
 

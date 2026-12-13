@@ -1,20 +1,24 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { profile } from './profile.mjs';
 import { deriveCohort, installedPackageNames } from '../compat/contract.mjs';
 
-const pins = {
-  agentfootprint: '21.0.0-rc.0',
-  'footprint-explainable-ui': '4.0.0-rc.1',
-  footprintjs: '14.11.0',
-  foottrace: '3.3.1',
-  'agentfootprint-lens': '0.95.2',
-};
+const source = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+function expected(agent) {
+  const root = profile(source, agent);
+  const { agentfootprint, footprintjs, foottrace } = root.devDependencies;
+  return { root, pins: {
+    agentfootprint, footprintjs, foottrace,
+    'footprint-explainable-ui': root.devDependencies['footprint-explainable-ui'],
+    'agentfootprint-lens': source.version,
+  } };
+}
 
 // Supply trusted archive identities independently of the candidate lock.
-export function checkStage({ root, lock, proof }) {
-  assert.equal(root.name, 'footprint-viewer');
-  assert.equal(root.private, true);
+export function checkStage({ root, lock, proof }, agent) {
+  const { root: expectedRoot, pins } = expected(agent);
+  assert.deepEqual(root, expectedRoot);
   const cohort = deriveCohort(root, lock);
   for (const [name, version] of Object.entries(pins)) {
     const local = name === 'agentfootprint-lens';
@@ -36,13 +40,16 @@ export function checkStage({ root, lock, proof }) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const read = file => JSON.parse(readFileSync(file, 'utf8'));
-  const cohort = checkStage({ root: read('package.json'), lock: read('package-lock.json'), proof: read(process.argv[2]) });
+  const [agent, receipt] = process.argv.slice(2);
+  const { pins } = expected(agent);
+  const cohort = checkStage({ root: read('package.json'), lock: read('package-lock.json'), proof: read(receipt) }, agent);
   const names = installedPackageNames('node_modules');
   for (const [name, version] of Object.entries(pins)) {
     assert.equal(names.filter(n => n === name).length, 1, name + ' installed copies');
     const manifest = read('node_modules/' + name + '/package.json');
     assert.equal(manifest.name, name);
     assert.equal(manifest.version, version);
+    if (name === source.name) assert.deepEqual(manifest, source, 'installed Lens must match the source package');
   }
   console.log(JSON.stringify(cohort, null, 2));
 }
