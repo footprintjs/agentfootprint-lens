@@ -1189,9 +1189,9 @@ fixed, versioned templates — no model writes it, and the lens writes none of
 its own. Each line carries a **said by** chip (you · the library's record · a
 tool · the model · the app), a fact the record does not hold says **not
 recorded** instead of a guess, and **show me** opens the leaf of the record the
-line came from. The component is props only: it fetches nothing and receives no
-recording — the op returns `{ account, shown }`, where `shown` holds only the
-leaf values the server's allow-list lets out.
+line came from. Pass `{ account, shown }` from the server. The pane receives
+the approved leaves in `shown`. The full recording stays on the server.
+The optional [saved trace](#trace-saved-evidence) uses a separate reader on demand.
 
 ### Mount it
 
@@ -1220,6 +1220,7 @@ const { account, shown } = await res.json();
 |---|---|---|
 | `account` | `AnswerAccount` | **Required.** The op's `account` (type from `agentfootprint/observe`). |
 | `shown` | `Record<string, AnswerAccountShownLeaf>?` | The op's `shown`. Looked up by `answerAccountPointerKey`. Omit → "show me" lists the pointers as text. |
+| `causeReader` | `SavedCauseReader?` | Adds **Trace saved evidence** for this answer. Omit for the original account-only view. |
 | `onOpenInLens` | `(pointer) => void?` | Draws "Open in the Flow Lens" beside each record pointer in "show me". Pass it only where those lenses exist. |
 | `showQuestionAndAnswer` | `boolean?` | The question and the answer above the one-liner. Default `true`. |
 | `onSaveAsPdf` | `() => void?` | Draws **Save as PDF**; pass `() => printAnswerAccount(account)`. |
@@ -1250,6 +1251,60 @@ const { account, shown } = await res.json();
   items, every "show me" a `<button aria-expanded aria-controls>`; the tone is
   a border AND a word; four tone tokens (`--fp-tone-ok|warn|bad|unknown`) in
   both palettes, each ≥ 4.5:1 on its surfaces.
+
+### Trace saved evidence
+
+Pass a stable callback scoped to this answer. Opening the panel asks for
+entry points. Selecting one requests only its recorded dependencies and
+impact. Render the same control separately with
+`<SavedCausePanel reader={reader} />` from the root package or
+`agentfootprint-lens/why`.
+
+```tsx
+import { useCallback } from 'react';
+import { PlainWords, type SavedCauseReader } from 'agentfootprint-lens';
+
+// Inside your component, call your authenticated application endpoint.
+const reader = useCallback<SavedCauseReader>(async (request, signal) => {
+  const response = await fetch('/api/saved-cause', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ref, request }),
+    signal,
+  });
+  if (!response.ok) return { status: 'unknown', reason: 'unavailable' };
+  return response.json();
+}, [ref, sessionId, revision, grantVersion]);
+
+return <PlainWords account={account} shown={shown} causeReader={reader} />;
+```
+
+The URL belongs to the application. Recheck the current session, ticket,
+revision, permission and retention on the server on every request. Cancel
+work when the signal aborts. Replace the reader when scope or permission
+changes. Changing the account or reader, closing the panel or unmounting
+it retires pending replies.
+
+* For `{ tool: 'attention_list' }`, return `{ status: 'ready', targets }`
+  with one or more approved `{ nodeId, label }` entries, or return the parsed
+  AgentFootprint attention tool JSON in `result`. You can provide both.
+  Label saved fields with names the reader will recognize. A target can
+  still be useful when the query has no marked nodes.
+* For `{ tool: 'root_cause', nodeId }`, verify the exact node belongs to
+  the permitted recording and target set. Call the AgentFootprint tool
+  with the host option `includeBackward: true`. Return
+  `{ status: 'ready', result: JSON.parse(toolText) }`. Optional `targets`
+  can name the returned nodes. Keep storage handles, raw payloads and
+  unrestricted tool access on the server.
+* For unavailable evidence, including older recordings without this
+  capability, return `{ status: 'unknown', reason: 'unavailable' }`. Use
+  `'expired'`, `'denied'` or `'not-collected'` only when the host may
+  disclose that distinction.
+
+Lens shows the tool's interpretation and gap codes. It lists a recorded
+root only with a matching, complete backward path. A limited downstream
+walk retains its own gaps. An alternative remains unconfirmed. The PDF
+continues to print only the saved answer account.
 
 ### Save as PDF
 

@@ -6,12 +6,12 @@
  * recording, computed on the SERVER by the `answer-account` hosting op) turns
  * the record into seven rows of fixed-template sentences, each naming who
  * vouches for it and pointing at the leaf of the record it came from. This
- * pane draws that account — and only that account.
+ * pane draws that account. A separate opt-in panel can inspect recorded links.
  *
  * THE LAWS THIS FILE KEEPS:
  *
  *   1. PROPS ONLY. It receives the account and the op's `shown` leaf map; it
- *      fetches nothing, receives no recording, and computes nothing about the
+ *      receives no recording, fetches no account and computes nothing about the
  *      run. The pairing, grouping and lookups it does are layout over the
  *      account (`plainWordsLayout.ts`).
  *   2. NO SENTENCE OF ITS OWN. Every printed sentence is the library's —
@@ -37,6 +37,8 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { AnswerAccount } from 'agentfootprint/observe';
 import { coolDark, coolLight, tokensToCSSVars } from 'footprint-explainable-ui';
 
+import type { SavedCauseReader } from '../../core/savedCause/types.js';
+import { AnswerTrace } from '../savedCause/SavedCausePanel.js';
 import { ensureLensStyles } from '../lensStyles.js';
 import { MODE_PALETTES } from '../theme/index.js';
 import {
@@ -79,6 +81,8 @@ export interface PlainWordsProps {
    * `shown` of the same reply). Omitted → "show me" lists the pointers as text.
    */
   readonly shown?: AccountShownMap;
+  /** An optional, host-authorized reader bound to this answer. Queried only on demand. */
+  readonly causeReader?: SavedCauseReader;
   /**
    * Opens an engineer lens at a record entry. Pass it ONLY when those lenses
    * exist for the reader (the app: debug on); without it no link is drawn.
@@ -316,6 +320,7 @@ const RowView: React.FC<{
 export const PlainWords: React.FC<PlainWordsProps> = ({
   account,
   shown,
+  causeReader,
   onOpenInLens,
   showQuestionAndAnswer = true,
   onSaveAsPdf,
@@ -390,6 +395,7 @@ export const PlainWords: React.FC<PlainWordsProps> = ({
           <Line sentence={summary.sentence} saidBy={undefined} {...lineProps} />
         </div>
       </section>
+      {causeReader && <AnswerTrace answer={account} reader={causeReader} />}
       <div className="lens-plain-rows">
         {account.rows.map((row, index) => {
           const heading = STAND_HEADINGS.get(row.id);

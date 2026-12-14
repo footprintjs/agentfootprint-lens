@@ -1,0 +1,206 @@
+{
+  "discovery": {
+    "tool": "attention_list",
+    "mode": "recorded-evidence",
+    "finding": {
+      "nodes": [
+        {
+          "nodeId": "lookup",
+          "attention": [
+            {
+              "kind": "timeout",
+              "reason": "TIMEOUT_RECORDED",
+              "evidence": [
+                "m-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "complete",
+      "gaps": []
+    },
+    "interpretation": "Recorded attention within this query only. Cite the returned node and evidence IDs."
+  },
+  "empty": {
+    "tool": "attention_list",
+    "mode": "recorded-evidence",
+    "finding": {
+      "nodes": [],
+      "confidence": "complete",
+      "gaps": []
+    },
+    "interpretation": "Recorded attention within this query only. Cite the returned node and evidence IDs."
+  },
+  "partialDiscovery": {
+    "tool": "attention_list",
+    "mode": "recorded-evidence",
+    "finding": {
+      "nodes": [],
+      "confidence": "incomplete",
+      "gaps": [
+        {
+          "code": "not-collected",
+          "evidence": []
+        }
+      ]
+    },
+    "interpretation": "Not sure, because coverage is incomplete. An absent mark is not proof of a healthy or reached step."
+  },
+  "whole": {
+    "tool": "root_cause",
+    "mode": "recorded-evidence",
+    "finding": {
+      "nodeId": "answer",
+      "attention": [],
+      "rootCause": "lookup",
+      "path": [
+        "answer",
+        "lookup"
+      ],
+      "alternatives": [],
+      "backward": {
+        "nodes": [
+          "answer",
+          "lookup"
+        ],
+        "edges": [
+          {
+            "from": "answer",
+            "to": "lookup",
+            "kind": "data",
+            "attribution": "recorded-read",
+            "evidence": [
+              "read-17"
+            ]
+          }
+        ],
+        "confidence": "complete",
+        "gaps": []
+      },
+      "impact": {
+        "nodes": [],
+        "edges": [],
+        "confidence": "complete",
+        "gaps": []
+      },
+      "confidence": "complete",
+      "gaps": []
+    },
+    "interpretation": "A unique recorded dependency root is supported. Cite its node ID and path; this is not proof of a provider-internal physical cause."
+  },
+  "partial": {
+    "tool": "root_cause",
+    "mode": "recorded-evidence",
+    "finding": {
+      "nodeId": "answer",
+      "attention": [],
+      "path": [],
+      "alternatives": [
+        "lookup"
+      ],
+      "backward": {
+        "nodes": [
+          "answer",
+          "lookup"
+        ],
+        "edges": [
+          {
+            "from": "answer",
+            "to": "lookup",
+            "kind": "data",
+            "attribution": "recorded-read",
+            "evidence": [
+              "read-17"
+            ]
+          }
+        ],
+        "confidence": "incomplete",
+        "gaps": [
+          {
+            "code": "not-collected",
+            "evidence": []
+          }
+        ]
+      },
+      "impact": {
+        "nodes": [],
+        "edges": [],
+        "confidence": "complete",
+        "gaps": []
+      },
+      "confidence": "incomplete",
+      "gaps": [
+        {
+          "code": "not-collected",
+          "evidence": []
+        }
+      ]
+    },
+    "interpretation": "Not sure, because the returned gaps prevent a unique supported root. Alternatives are not confirmed causes."
+  },
+  "partialImpact": {
+    "tool": "root_cause",
+    "mode": "recorded-evidence",
+    "finding": {
+      "nodeId": "answer",
+      "attention": [],
+      "rootCause": "lookup",
+      "path": [
+        "answer",
+        "lookup"
+      ],
+      "alternatives": [],
+      "backward": {
+        "nodes": [
+          "answer",
+          "lookup"
+        ],
+        "edges": [
+          {
+            "from": "answer",
+            "to": "lookup",
+            "kind": "data",
+            "attribution": "recorded-read",
+            "evidence": [
+              "read-17"
+            ]
+          }
+        ],
+        "confidence": "complete",
+        "gaps": []
+      },
+      "impact": {
+        "nodes": [],
+        "edges": [],
+        "confidence": "incomplete",
+        "gaps": [
+          {
+            "code": "not-collected",
+            "evidence": []
+          }
+        ]
+      },
+      "confidence": "incomplete",
+      "gaps": [
+        {
+          "code": "not-collected",
+          "evidence": []
+        }
+      ]
+    },
+    "interpretation": "A unique recorded dependency root is supported. Cite its node ID and path; this is not proof of a provider-internal physical cause."
+  },
+  "truncated": {
+    "tool": "root_cause",
+    "mode": "recorded-evidence",
+    "confidence": "incomplete",
+    "gaps": [
+      {
+        "code": "truncated",
+        "evidence": []
+      }
+    ],
+    "interpretation": "Not sure: the requested evidence is incomplete. No root cause is asserted."
+  }
+}

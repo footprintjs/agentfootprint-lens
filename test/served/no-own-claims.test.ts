@@ -107,6 +107,7 @@ import { LABELS as STORY_MARK_LABELS } from "../../src/core/context/storyMarks.j
 // parts, buttons and the fields of "show me" (`show me`, `voucher`, `not
 // shown here`, `tone: warning`). The print's CSS and frame skeleton live in
 // `answerReportFrame.ts`, which prints no words and is not walked.
+import { LABELS as CAUSE_LABELS } from "../../src/react/savedCause/labels.js";
 import { LABELS as PLAIN_WORDS_LABELS } from "../../src/react/components/plainWordsLayout.js";
 // 0.69.0: the time views — the Time band, the time ask and the dataset's time
 // axis (agentfootprint 9.129.0). Their labels name rows and fields (`clock`,
@@ -134,6 +135,7 @@ const LABEL_SETS: readonly Readonly<Record<string, string>>[] = [
   PROOF_MAP_LABELS,
   STORY_MARK_LABELS,
   PLAIN_WORDS_LABELS,
+  CAUSE_LABELS,
   TIME_LABELS,
 ];
 const LABEL_ENTRIES: readonly (readonly [string, string])[] =
@@ -149,6 +151,7 @@ const sources = (dir: string, keep: (f: string) => boolean): string[] =>
     .map((f) => join(SRC, dir, f));
 
 const FILES: string[] = [
+  ...sources("react/savedCause", (f) => /\.tsx?$/.test(f)),
   ...sources("core/served", (f) => f.endsWith(".ts")),
   ...sources("core/bookmarks", (f) => f.endsWith(".ts")),
   ...sources("core/tags", (f) => f.endsWith(".ts")),
@@ -284,6 +287,7 @@ describe("the Served tab writes no claim sentences of its own", () => {
     // sentence, chip and heading is the library's — and the walk is what
     // keeps a sentence of the lens's own from standing beside them.
     expect(walked).toContain("PlainWords.tsx");
+    expect(walked).toContain("SavedCausePanel.tsx");
     expect(walked).toContain("plainWordsLayout.ts");
     expect(walked).toContain("AnswerReportPrint.tsx");
   });

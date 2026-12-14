@@ -262,7 +262,7 @@ export {
 // (agentfootprint `accountForAnswer`, served by the `answer-account` hosting
 // op) drawn for a reader who is not an engineer — In one line, the seven rows,
 // who says so on every line, and "show me" over the op's allow-listed leaves.
-// Props only: it fetches nothing and computes nothing about the run. Every
+// The account arrives as props. An optional panel can read a saved trace. Every
 // sentence is the library's; `PLAIN_WORDS_LABELS` is every string it owns.
 // `printAnswerAccount(account)` is Save as PDF — a one-page report printed
 // from a hidden frame titled "Answer report"; `<AnswerReportPrint>` is that
@@ -433,3 +433,9 @@ export {
 export { OptionPicker } from "./hitl/OptionPicker.js";
 
 export { TimeReplyFields, type TimeReplyFieldsProps } from './hitl/timeReply.js';
+
+// Inspect a saved dependency on demand, without opening a complete run.
+export { SavedCausePanel, type SavedCausePanelProps } from './savedCause/SavedCausePanel.js';
+export type {
+  SavedCauseReader, SavedCauseReply, SavedCauseRequest, SavedCauseTarget,
+} from '../core/savedCause/types.js';

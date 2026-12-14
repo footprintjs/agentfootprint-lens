@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Trace saved evidence from `PlainWords` with an optional scoped `causeReader`, or use `SavedCausePanel` separately. Inspect the recorded path and its evidence references on demand. Backward coverage and downstream impact carry separate limits. Accounts without a reader keep the existing display.
+
 ## [0.96.0] - 2026-12-13
 
 ### Added
