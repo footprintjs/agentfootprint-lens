@@ -24,7 +24,7 @@ jobs:
         run: node scripts/compat/check-source-pins.mjs
       - run: npm install -g npm@11.21.0
       - name: Exercise the registry, renderer and published CONTROL helpers
-        run: node --test scripts/compat/*.test.mjs scripts/compat/source-inputs/*.test.mjs scripts/compat/renderer-floor/*.test.mjs
+        run: node --test scripts/compat/*.test.mjs scripts/compat/source-inputs/*.test.mjs scripts/compat/renderer-floor/*.test.mjs scripts/paired-consumer/*.test.mjs
       - run: npm ci --strict-peer-deps
       - run: npm run test:contract:foottrace
       - run: npm run typecheck
@@ -56,6 +56,8 @@ jobs:
             --why-tar "compat-artifacts/$why_archive" --out compat-artifacts \
             --published-evidence "$RUNNER_TEMP/published-evidence" \
             --renderer-evidence "$RUNNER_TEMP/renderer-evidence"
+      - name: Verify the installed Lens archive with the current registry versions
+        run: node scripts/paired-consumer/verify-current.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: compatibility-archives
@@ -80,7 +82,7 @@ jobs:
         run: node scripts/compat/check-source-pins.mjs
       - run: npm install -g npm@11.21.0
       - name: Exercise the registry, renderer and published CONTROL helpers
-        run: node --test scripts/compat/*.test.mjs scripts/compat/source-inputs/*.test.mjs scripts/compat/renderer-floor/*.test.mjs
+        run: node --test scripts/compat/*.test.mjs scripts/compat/source-inputs/*.test.mjs scripts/compat/renderer-floor/*.test.mjs scripts/paired-consumer/*.test.mjs
       - uses: actions/download-artifact@v4
         with:
           name: compatibility-archives
@@ -122,6 +124,8 @@ jobs:
           JS
           why_archive="$(node scripts/compat/why-identity.mjs)"
           npm exec --no -- attw "compat-artifacts/$why_archive"
+      - name: Verify the installed Lens archive with the current registry versions
+        run: node scripts/paired-consumer/verify-current.mjs
 
   published-commentary-control:
     runs-on: ubuntu-24.04

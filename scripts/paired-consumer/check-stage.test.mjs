@@ -13,11 +13,11 @@ const versions = {
   foottrace: '3.3.1',
 };
 
-function fixture() {
-  const root = profile(source, versions.agentfootprint);
+function fixture(selected = versions) {
+  const root = profile(source, selected.agentfootprint);
   const packages = { '': structuredClone(root) };
   const proof = {};
-  for (const [i, [name, version]] of Object.entries(versions).entries()) {
+  for (const [i, [name, version]] of Object.entries(selected).entries()) {
     const integrity = 'sha512-' + Buffer.alloc(64, i).toString('base64');
     proof[name] = integrity;
     const resolved = name === 'agentfootprint-lens' ? root.devDependencies[name]
@@ -30,6 +30,17 @@ function fixture() {
 test('admits the stable runtime beside the local Lens archive', () => {
   const c = checkStage(fixture(), versions.agentfootprint);
   assert.deepEqual(c.pins, { agentfootprint: versions.agentfootprint, footprintjs: versions.footprintjs, foottrace: versions.foottrace });
+});
+
+test('the stable 15 profile refuses the older reader and a second engine', () => {
+  const pins = { agentfootprint: '21.4.1', footprintjs: '15.0.0', foottrace: '3.4.0' };
+  const current = { ...versions, ...pins };
+  const f = fixture(current);
+  assert.deepEqual(checkStage(f, pins.agentfootprint).pins, pins);
+  f.lock.packages['node_modules/agentfootprint/node_modules/footprintjs'] = f.lock.packages['node_modules/footprintjs'];
+  assert.throws(() => checkStage(f, pins.agentfootprint), assert.AssertionError);
+  const crossed = fixture({ ...current, foottrace: versions.foottrace });
+  assert.throws(() => checkStage(crossed, pins.agentfootprint), assert.AssertionError);
 });
 
 for (const [reason, change] of Object.entries({

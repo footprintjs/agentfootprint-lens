@@ -36,15 +36,19 @@ npm ls foottrace --all
 
 ### Choosing compatible runtime packages
 
-Use AgentFootprint 21 with FootPrintJS 14.11 or newer in major 14, Explainable UI 4
-and Foottrace 3.3.1 or newer in major 3. Verify that the runtime and renderer
-resolve one shared copy of Foottrace. The 21.x peer range begins at 21.0.0
-and includes 21.1.0.
+Choose one compatible set with Explainable UI 4. Check that the runtime
+and renderer resolve one shared copy of Foottrace.
+
+| AgentFootprint | FootPrintJS | Foottrace |
+| --- | --- | --- |
+| 21.4.1 or later in 21.x | 15.x or 14.11+ in 14.x | 3.4+ in 3.x |
+| 21.4.0 | 14.11+ in 14.x | 3.4+ in 3.x |
+| 21.0 through 21.3 | 14.11+ in 14.x | 3.3.1+ in 3.x |
 
 For existing integrations on AgentFootprint 15 through 20, retain a compatible
 FootPrintJS 14, Foottrace 2.3.2 or newer in major 2 and the matching renderer.
-The development lock selects AgentFootprint 21.3.0, FootPrintJS 14.11.0,
-Foottrace 3.3.1 and Explainable UI 4.0.0. Node.js 22 or newer
+The development lock selects AgentFootprint 21.4.1, FootPrintJS 15.0.0,
+Foottrace 3.4.0 and Explainable UI 4.0.0. Node.js 22 or newer
 and React 18 or 19 remain required. Older saved recordings retain their
 existing readers, fixtures and goldens. For recorded Context types and array
 lengths, use AgentFootprint 16.0.1 or a newer supported release.
@@ -2315,12 +2319,10 @@ const decoded = await readContextRecording(encodedRecording, readValueRecord);
 <WhyLens recording={decoded} />;
 ```
 
-The current locked npm peers do not yet export both readers. This is an
-optional structural input port for the reviewed producer changes; Lens does
-not import an unavailable API, change the peer floor, or decode the compact
-archive itself. Plain historical recordings and persistRecording envelopes
-keep their existing input path. Raw encoded context archives get a teaching
-refusal until their producer decodes them.
+Decoding is optional and belongs to the producer. If your installed
+versions do not export both readers, use an ordinary recording or a
+`persistRecording` envelope. Lens asks for a decoded recording when it
+receives a raw context archive.
 
 The decoded input opens through a recorded admission chart; pending reads show a
 loading state, and changing the input discards the previous result. Its debug

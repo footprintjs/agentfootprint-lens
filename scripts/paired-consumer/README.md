@@ -1,5 +1,13 @@
 # Verify a paired installation
 
+The Node 22 and 24 source jobs use `verify-current.mjs` after checking the
+original Node 22 archive. The expected runtime and renderer identities come
+from the source lock. A separate strict installation checks the Lens package,
+replays a recording in both module formats and then removes the temporary
+directory. The earlier renderer matrix retains its own lock.
+
+## Check an exact AgentFootprint version locally
+
 Use a clean source checkout. Keep the committed lock intact and build the release artifact with the ordinary development pins. Test each agent version in a new temporary directory. The public Lens archive goes in that directory unchanged.
 
 1. Run `npm ci --strict-peer-deps`, `npm run build`, the ordinary package checks and `node --test scripts/paired-consumer/*.test.mjs`.
@@ -8,4 +16,4 @@ Use a clean source checkout. Keep the committed lock intact and build the releas
 4. Supply a JSON object at `RECEIPTS` keyed by the names of the agent, renderer, engine, reader and Lens packages. Each value is the SHA-512 integrity string measured from the trusted archive independently of the consumer lock. Run `node "$LENS/scripts/paired-consumer/check-stage.mjs" "$AGENT" "$RECEIPTS" > expected-cohort.json`. The check compares exact pins, lockfile archive identities, installed versions and the complete unmodified Lens manifest. It cannot authenticate the supplied evidence.
 5. Copy `scripts/check-packed-peers.mjs` and `scripts/check-native-recording.mjs` from Lens to this consumer and execute each there with Node. Check the one shared reader, both module formats and replay. Keep the measured lock, package digests and results together for that run.
 
-Repeat for 21.1.0 when available. A compatible peer declaration alone gives no runtime qualification. The paired prerelease check has its own immutable [record](https://github.com/footprintjs/agentfootprint-lens/pull/115).
+Repeat for 21.4.0 and 21.4.1. The first uses FootPrintJS 14.11.0 with Foottrace 3.4.0. The second uses FootPrintJS 15.0.0 with the same reader. A compatible peer declaration alone gives no runtime qualification. The paired prerelease check has its own immutable [record](https://github.com/footprintjs/agentfootprint-lens/pull/115).
