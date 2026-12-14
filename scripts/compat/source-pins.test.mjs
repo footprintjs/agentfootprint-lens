@@ -27,11 +27,11 @@ test('development selects published Explainable UI 4 while public peers retain t
   assert.equal(input.peerDependencies['footprint-explainable-ui'], rendererPeerRange);
 });
 
-test('the stable peers preserve earlier agent and reader support and the stable development pins', () => {
+test('the exact engine candidate preserves earlier stable peers and development pins', () => {
   const input = manifest();
   assert.equal(input.peerDependencies.agentfootprint, '^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0');
   assert.equal(input.devDependencies.agentfootprint, '21.3.0');
-  assert.equal(input.peerDependencies.footprintjs, '^14.0.0');
+  assert.equal(input.peerDependencies.footprintjs, '^14.0.0 || 15.0.0-rc.0');
   assert.equal(input.peerDependencies.foottrace, '^2.3.2 || ^3.3.1');
   assert.equal(input.devDependencies.footprintjs, '14.11.0');
   assert.equal(input.devDependencies.foottrace, '3.3.1');
