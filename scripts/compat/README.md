@@ -13,10 +13,13 @@ SHA256 and archive size are measured receipt data, never another fixed identity.
 The old one-time RC/offline comparison lives in Git history and the repository
 README; the duplicate descriptor, staging path and its tests are removed.
 
-`prepare-artifacts.mjs` binds one Lens archive and the stable registry cohort
-to the workflow run. `run-lane.mjs` requires that cohort in its strict lock,
+The [renderer floor](renderer-floor/) has a separate lock because the old
+renderers use Foottrace 2. The registry proof runs once per selected lock.
+`prepare-artifacts.mjs` binds one Lens archive and both sets of package
+identities to the workflow run. `run-lane.mjs` validates the source identity,
+requires the renderer floor in its strict consumer lock,
 checks installed files against their original archives and supplies the
-expected versions to the recording probe. The six renderer selections run with
+expected versions to the recording probe. The seven renderer selections run with
 React 18/19 on Node 22/24, and every renderer is a published registry archive.
 The packed lock and browser plan share the closed declared renderer versions.
 Only the published 2.0.0 record renderer (`record-renderer.mjs`) runs the
@@ -56,7 +59,7 @@ requires both provisioning and browser replay; an unknown strategy refuses.
 Neither strategy changes a browser assertion, public import/declaration check,
 source/archive comparison, or same-workflow/run-attempt artifact identity check.
 
-The hosted 20-lane matrix uses the official
+The hosted 28-lane matrix uses the official
 `mcr.microsoft.com/playwright:v1.63.0-noble` container at immutable OCI index
 `sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27`.
 This digest was verified against the

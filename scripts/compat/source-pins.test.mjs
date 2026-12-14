@@ -21,20 +21,20 @@ test('the authored manifest passes the same exact-pin guard before dependency in
   assert.match(output, /lock and compatibility checks remain separate/);
 });
 
-test('development selects published Explainable UI 2.2 while public peers retain the full matrix range', () => {
+test('development selects published Explainable UI 4 while public peers retain the full matrix range', () => {
   const input = manifest();
-  assert.equal(input.devDependencies['footprint-explainable-ui'], '2.2.0');
+  assert.equal(input.devDependencies['footprint-explainable-ui'], '4.0.0');
   assert.equal(input.peerDependencies['footprint-explainable-ui'], rendererPeerRange);
 });
 
 test('the stable peers preserve earlier agent and reader support and the stable development pins', () => {
   const input = manifest();
   assert.equal(input.peerDependencies.agentfootprint, '^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0');
-  assert.equal(input.devDependencies.agentfootprint, '15.0.0');
+  assert.equal(input.devDependencies.agentfootprint, '21.3.0');
   assert.equal(input.peerDependencies.footprintjs, '^14.0.0');
   assert.equal(input.peerDependencies.foottrace, '^2.3.2 || ^3.3.1');
-  assert.equal(input.devDependencies.footprintjs, '14.0.0');
-  assert.equal(input.devDependencies.foottrace, '2.3.2');
+  assert.equal(input.devDependencies.footprintjs, '14.11.0');
+  assert.equal(input.devDependencies.foottrace, '3.3.1');
 });
 
 for (const name of ['agentfootprint', 'footprintjs', 'foottrace']) {

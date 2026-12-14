@@ -24,7 +24,7 @@ jobs:
         run: node scripts/compat/check-source-pins.mjs
       - run: npm install -g npm@11.21.0
       - name: Exercise the registry, renderer and published CONTROL helpers
-        run: node --test scripts/compat/*.test.mjs scripts/compat/source-inputs/*.test.mjs
+        run: node --test scripts/compat/*.test.mjs scripts/compat/source-inputs/*.test.mjs scripts/compat/renderer-floor/*.test.mjs
       - run: npm ci --strict-peer-deps
       - run: npm run test:contract:foottrace
       - run: npm run typecheck
@@ -41,7 +41,12 @@ jobs:
             ${{ runner.temp }}/published-evidence/*.json
             ${{ runner.temp }}/published-evidence/*.log
           if-no-files-found: error
-      - name: Pack one Lens archive and bind it to the stable registry cohort
+      - name: Verify the separate locked Foottrace 2 cohort for older renderers
+        working-directory: scripts/compat/renderer-floor
+        run: |
+          npm ci --strict-peer-deps --ignore-scripts
+          node ../published-proof.mjs --profile renderer-floor --out "$RUNNER_TEMP/renderer-evidence" --lock package-lock.json
+      - name: Pack one Lens archive and bind it to the source and renderer cohorts
         run: |
           mkdir -p compat-artifacts
           why_archive="$(node scripts/compat/why-identity.mjs)"
@@ -49,7 +54,8 @@ jobs:
           npm exec --no -- attw "compat-artifacts/$why_archive"
           node scripts/compat/prepare-artifacts.mjs \
             --why-tar "compat-artifacts/$why_archive" --out compat-artifacts \
-            --published-evidence "$RUNNER_TEMP/published-evidence"
+            --published-evidence "$RUNNER_TEMP/published-evidence" \
+            --renderer-evidence "$RUNNER_TEMP/renderer-evidence"
       - uses: actions/upload-artifact@v4
         with:
           name: compatibility-archives
@@ -74,7 +80,7 @@ jobs:
         run: node scripts/compat/check-source-pins.mjs
       - run: npm install -g npm@11.21.0
       - name: Exercise the registry, renderer and published CONTROL helpers
-        run: node --test scripts/compat/*.test.mjs scripts/compat/source-inputs/*.test.mjs
+        run: node --test scripts/compat/*.test.mjs scripts/compat/source-inputs/*.test.mjs scripts/compat/renderer-floor/*.test.mjs
       - uses: actions/download-artifact@v4
         with:
           name: compatibility-archives
@@ -130,7 +136,7 @@ jobs:
       - name: Check authored cohort development pins
         run: node scripts/compat/check-source-pins.mjs
       - run: npm install -g npm@11.21.0
-      - name: Bootstrap the separate published CONTROL directly, never through target AF15
+      - name: Bootstrap the separate published CONTROL independently of the current agent
         run: |
           node scripts/compat/source-inputs.mjs bootstrap --mode CONTROL --source "$GITHUB_WORKSPACE" --target "$RUNNER_TEMP/published-control" --evidence "$RUNNER_TEMP/control-evidence"
       - name: Preserve commentary assertions, build and the complete historical layout suite

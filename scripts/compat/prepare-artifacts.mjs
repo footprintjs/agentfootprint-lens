@@ -5,17 +5,20 @@
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { parseFlags, publishedSourceFiles, readActiveCohort, rendererPeerRange } from './contract.mjs';
+import { parseFlags, publishedSourceFiles, readActiveCohort, readRendererCohort, rendererPeerRange } from './contract.mjs';
 import { command, inspectArchive, writeJson } from './process.mjs';
 import { readWhyIdentity } from './why-identity.mjs';
 import { assertPublishedReceipt, readPublishedAgent } from './published-proof.mjs';
 
-const flags = parseFlags(process.argv.slice(2), ['why-tar', 'out', 'published-evidence']);
-assert.ok(flags['why-tar'] && flags.out && flags['published-evidence'],
-  'usage: --why-tar <original> --published-evidence <registry archives and receipts> --out <directory>');
-const cohort = readActiveCohort();
+const flags = parseFlags(process.argv.slice(2), ['why-tar', 'out', 'published-evidence', 'renderer-evidence']);
+assert.ok(flags['why-tar'] && flags.out && flags['published-evidence'] && flags['renderer-evidence'],
+  'usage: --why-tar <original> --published-evidence <source receipts> --renderer-evidence <floor archives and receipts> --out <directory>');
+const sourceCohort = readActiveCohort();
+const sourceVerification = JSON.parse(readFileSync(join(flags['published-evidence'], 'source-verification.json'), 'utf8'));
+assert.deepEqual(sourceVerification.cohort, sourceCohort, 'source registry evidence must match the build lock');
+const cohort = readRendererCohort();
 const agentIdentity = readPublishedAgent(cohort);
-const published = resolve(flags['published-evidence']);
+const published = resolve(flags['renderer-evidence']);
 const out = resolve(flags.out);
 mkdirSync(out, { recursive: true });
 const whyIdentity = readWhyIdentity();
@@ -53,6 +56,7 @@ writeJson(join(out, 'agent-source.json'), agentSource);
 const report = {
   schema: 1, cohort, agentSource, agent, publishedPeers, whyIdentity, why: { ...why, path: basename(why.path) },
   source: {
+    cohort: sourceCohort,
     whyCommit: command('git', ['rev-parse', 'HEAD']).trim(),
     whyTree: command('git', ['rev-parse', 'HEAD^{tree}']).trim(),
     dirtyTracked,

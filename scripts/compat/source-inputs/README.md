@@ -15,10 +15,9 @@ producer, credentials, retry, rebuild, alias, peer rewrite or registry/native
 fallback. The retired renderer download (`fetch-renderer`) is an unknown
 action. Every renderer now comes from the registry (see `../README.md`).
 
-The source lock uses the stable registry cohort. The separate packed matrix
-checks that cohort in its strict consumer lock, and tests this checkout's
-original Lens archive with the selected registry renderer. Source development
-uses renderer 2.2.0, and the packed matrix also exercises the 1.0.1
+The source lock uses renderer 4.0.0 with Foottrace 3. The packed matrix
+installs this checkout's original Lens archive with the separate
+[renderer floor](../renderer-floor/) and also exercises the 1.0.1
 native-source API. The original historical replay fixtures remain unchanged.
 
 Adjacent tests check the control's source inventory without installing

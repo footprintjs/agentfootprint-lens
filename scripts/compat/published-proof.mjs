@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertInstalled, assertSingleFoottrace, parseFlags, readActiveCohort, sha256 } from './contract.mjs';
+import { assertInstalled, assertSingleFoottrace, parseFlags, readActiveCohort, readRendererCohort, rendererFloorDirectory, sha256 } from './contract.mjs';
 import { command, inspectArchive, writeJson } from './process.mjs';
 
 export function readPublishedAgent(cohort = readActiveCohort()) {
@@ -47,14 +47,19 @@ export function assertRegistryLock(lock, expected = readPublishedAgent()) {
 }
 
 function main() {
-  const cohort = readActiveCohort();
-  const agent = readPublishedAgent(cohort);
   if (process.argv.length === 3 && process.argv[2] === '--archive-name') {
-    console.log(agent.filename);
+    console.log(readPublishedAgent().filename);
     return;
   }
-  const flags = parseFlags(process.argv.slice(2), ['out', 'lock']);
+  const flags = parseFlags(process.argv.slice(2), ['out', 'lock', 'profile']);
   assert.ok(flags.out && flags.lock, 'usage: --out <fresh directory> --lock <source lock>');
+  const floor = flags.profile === 'renderer-floor';
+  assert.ok(floor || flags.profile === undefined, 'unknown registry profile');
+  if (floor) {
+    assert.equal(resolve('.'), rendererFloorDirectory, 'verify the renderer floor in its own directory');
+    assert.equal(resolve(flags.lock), join(rendererFloorDirectory, 'package-lock.json'), 'renderer floor lock');
+  }
+  const cohort = floor ? readRendererCohort() : readActiveCohort();
   const out = resolve(flags.out);
   mkdirSync(out);
   const lockBytes = readFileSync(flags.lock);
