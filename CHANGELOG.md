@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.98.0] - 2026-12-14
+
+### Added
+
+- Use FootPrintJS 15 with AgentFootprint 21.4.1 and Foottrace 3.4.0. FootPrintJS 14 and the earlier renderer combinations remain supported.
+
 ## [0.97.0] - 2026-12-14
 
 ### Added

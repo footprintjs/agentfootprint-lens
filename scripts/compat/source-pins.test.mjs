@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { authoredDevPins, rendererPeerRange } from './contract.mjs';
+import { authoredDevPins, readActiveCohort, rendererPeerRange } from './contract.mjs';
+import { profile } from '../paired-consumer/profile.mjs';
 
 const root = new URL('../../', import.meta.url);
 const manifest = () => JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
@@ -27,14 +28,20 @@ test('development selects published Explainable UI 4 while public peers retain t
   assert.equal(input.peerDependencies['footprint-explainable-ui'], rendererPeerRange);
 });
 
-test('the stable peers preserve earlier agent and reader support and the stable development pins', () => {
+test('FootPrintJS 15 uses the compatible stable agent and reader while preserving earlier peers', () => {
   const input = manifest();
   assert.equal(input.peerDependencies.agentfootprint, '^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0');
-  assert.equal(input.devDependencies.agentfootprint, '21.3.0');
-  assert.equal(input.peerDependencies.footprintjs, '^14.0.0');
+  assert.equal(input.devDependencies.agentfootprint, '21.4.1');
+  assert.equal(input.peerDependencies.footprintjs, '^14.0.0 || ^15.0.0');
   assert.equal(input.peerDependencies.foottrace, '^2.3.2 || ^3.3.1');
-  assert.equal(input.devDependencies.footprintjs, '14.11.0');
-  assert.equal(input.devDependencies.foottrace, '3.3.1');
+  assert.equal(input.devDependencies.footprintjs, '15.0.0');
+  assert.equal(input.devDependencies.foottrace, '3.4.0');
+});
+
+test('the packed release profile uses the same three registry versions as development', () => {
+  const { pins } = readActiveCohort();
+  const request = profile(manifest(), pins.agentfootprint);
+  assert.deepEqual(authoredDevPins(request), pins);
 });
 
 for (const name of ['agentfootprint', 'footprintjs', 'foottrace']) {

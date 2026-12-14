@@ -8,6 +8,9 @@ export function profile(source, agent) {
   assert.match(source.version, /^0\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
   assert.ok(!source.private);
   assert.match(agent, /^21\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
+  // The reader floor rose at 21.4.0, before the engine peer widened in 21.4.1.
+  const [, minor, patch] = agent.split('.').map(Number);
+  const engine15 = minor > 4 || (minor === 4 && patch >= 1);
   return {
     name: 'lens-release-check',
     private: true,
@@ -15,8 +18,8 @@ export function profile(source, agent) {
       'agentfootprint-lens': 'file:agentfootprint-lens-' + source.version + '.tgz',
       agentfootprint: agent,
       'footprint-explainable-ui': '4.0.0',
-      footprintjs: '14.11.0',
-      foottrace: '3.3.1',
+      footprintjs: engine15 ? '15.0.0' : '14.11.0',
+      foottrace: minor >= 4 ? '3.4.0' : '3.3.1',
       '@xyflow/react': '12.10.2',
       react: '18.3.1',
       'react-dom': '18.3.1',
