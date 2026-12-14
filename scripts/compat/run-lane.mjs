@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertEvidenceOutsideRepository, assertInstalled, assertLazyRendererIntegrity, assertRecordIsolation, assertSingleFoottrace, lazyRenderer, installedPackageNames, readActiveCohort,
+import { assertEvidenceOutsideRepository, assertInstalled, assertLazyRendererIntegrity, assertRecordIsolation, assertSingleFoottrace, lazyRenderer, installedPackageNames, readActiveCohort, readRendererCohort,
   laneContract, parseFlags, sha256, tooling } from './contract.mjs';
 import { command, inspectArchive, writeJson } from './process.mjs';
 import { assertPublishedReceipt, assertRegistryLock, readPublishedAgent } from './published-proof.mjs';
@@ -21,7 +21,7 @@ const browserStrategy = flags['browser-provisioning'] ?? 'network';
 assert.ok(['network', 'bundled'].includes(browserStrategy), 'Unknown browser provisioning strategy');
 if (flags['browser-provisioning'] !== undefined) assert.ok(flags['install-browser'] === 'yes' && flags.browser !== 'no',
   'An explicit browser provisioning strategy requires --install-browser yes and browser replay');
-const cohort = readActiveCohort();
+const cohort = readRendererCohort();
 const agentIdentity = readPublishedAgent(cohort);
 const lane = laneContract(flags, cohort);
 assert.equal(process.versions.node.split('.')[0], lane.node, 'run this lane with its declared Node major');
@@ -75,6 +75,7 @@ function checkTypes(consumer, stem, toolConsumer = consumer, verifyRejection) {
 try {
   const contract = JSON.parse(readFileSync(join(artifacts, 'contract.json'), 'utf8'));
   const whyIdentity = assertWhyIdentity(contract);
+  assert.deepEqual(contract.source.cohort, readActiveCohort(), 'source cohort must match the Lens build lock');
   assert.deepEqual(contract.cohort, cohort, 'artifact cohort must match this manifest and committed lock');
   if (process.env.GITHUB_RUN_ID) {
     assert.equal(contract.source.workflowRun, process.env.GITHUB_RUN_ID,

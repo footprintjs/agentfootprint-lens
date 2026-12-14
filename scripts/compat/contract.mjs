@@ -78,6 +78,13 @@ export function readActiveCohort(directory = resolve(dirname(fileURLToPath(impor
     JSON.parse(readFileSync(join(directory, 'package-lock.json'), 'utf8')));
 }
 
+// The historical renderer lanes have a Foottrace 2 peer. Their consumer
+// lock must stay independent of the Foottrace 3 source build.
+export const rendererFloorDirectory = fileURLToPath(new URL('./renderer-floor', import.meta.url));
+export function readRendererCohort() {
+  return readActiveCohort(rendererFloorDirectory);
+}
+
 export function laneContract({ kind, flow, react, node }, cohort = readActiveCohort()) {
   assert.equal(kind, 'native', `unknown lane kind: ${kind}`);
   assert.ok(rendererFlows.includes(flow), `unknown Flow: ${flow}`);

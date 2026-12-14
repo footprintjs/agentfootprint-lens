@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-// The source lock stays on the supported development floor. Install the
-// release archive, with its unmodified manifest, in a separate consumer.
+// Install the release archive with its unmodified manifest in a separate consumer.
 export function profile(source, agent) {
   assert.equal(source.name, 'agentfootprint-lens');
   assert.match(source.version, /^0\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);

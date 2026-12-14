@@ -1,0 +1,9 @@
+{
+  "name": "lens-renderer-floor",
+  "private": true,
+  "devDependencies": {
+    "agentfootprint": "15.0.0",
+    "footprintjs": "14.0.0",
+    "foottrace": "2.3.2"
+  }
+}

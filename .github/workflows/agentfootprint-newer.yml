@@ -15,16 +15,17 @@ permissions:
   contents: read
 
 jobs:
-  # The committed lock stays on the 15 floor; each newer major runs the whole
-  # suite and a strict packed install here.
+  # Exercise the earlier Foottrace 2 releases separately from the current source lock.
   agentfootprint:
-    name: agentfootprint-${{ matrix.agentfootprint }}
+    name: agentfootprint-${{ matrix.agentfootprint }}${{ matrix.suffix }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
+          - { agentfootprint: '15.0.0', footprintjs: '14.0.0' }
+          - { agentfootprint: '15.0.0', footprintjs: '14.0.0', node: 24, suffix: '-node24' }
           - { agentfootprint: '16.0.1', footprintjs: '14.0.0' }
           - { agentfootprint: '18.0.0', footprintjs: '14.0.0' }
           - { agentfootprint: '19.0.0', footprintjs: '14.0.0' }
@@ -39,13 +40,14 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node || 22 }}
       - run: npm install -g npm@11.21.0
       - name: Install the alternate graph with the published AgentFootprint
         run: |
           git log -1 --format='Source %H, tree %T'
           npm install --package-lock-only --ignore-scripts --strict-peer-deps --save-dev --save-exact \
-            --no-audit --no-fund "agentfootprint@$AGENTFOOTPRINT_VERSION" "footprintjs@$FOOTPRINTJS_VERSION"
+            --no-audit --no-fund "agentfootprint@$AGENTFOOTPRINT_VERSION" "footprintjs@$FOOTPRINTJS_VERSION" \
+            foottrace@2.3.2 footprint-explainable-ui@2.2.0
           npm ci --strict-peer-deps
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';

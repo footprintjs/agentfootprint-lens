@@ -43,14 +43,14 @@ and includes 21.1.0.
 
 For existing integrations on AgentFootprint 15 through 20, retain a compatible
 FootPrintJS 14, Foottrace 2.3.2 or newer in major 2 and the matching renderer.
-The committed development lock
-selects the published versions 15.0.0, 14.0.0 and 2.3.2. Node.js 22 or newer
+The development lock selects AgentFootprint 21.3.0, FootPrintJS 14.11.0,
+Foottrace 3.3.1 and Explainable UI 4.0.0. Node.js 22 or newer
 and React 18 or 19 remain required. Older saved recordings retain their
 existing readers, fixtures and goldens. For recorded Context types and array
 lengths, use AgentFootprint 16.0.1 or a newer supported release.
 
-The newer AgentFootprint compatibility check runs the full Lens test suite with
-16.0.1, 18.0.0, 19.0.0 and 20.0.0, and verifies a strict install of the packed
+The compatibility workflow runs the full Lens test suite with AgentFootprint
+15.0.0, 16.0.1, 18.0.0, 19.0.0 and 20.0.0, and verifies a strict install of the packed
 package with each. AgentFootprint 20 requires FootPrint 14.3.0 or later in major 14. A recording that AgentFootprint 19 saved in parts (index format 2,
 sub-flow payloads with their invocations) is read by the lazy source: pass the
 reader's `readInvocation` reply through as the child reply, `payloads`
@@ -58,9 +58,9 @@ included. The fixture `test/recording/fixtures/saved-turn-19.json.gz` is one
 real 19.0.0 turn in both layouts (`npm run fixtures:recording`, with 19
 installed).
 
-Source development uses Explainable UI 2.2.0. The packed consumer tests cover
-2.2.0 on React 18 and 19 with Node.js 22 and 24. They also exercise older
-renderer versions and the separately reviewed renderer archive. Hosted CI verifies the stable
+The packed consumer tests use a separate [compatibility lock](scripts/compat/renderer-floor/)
+for renderers through 3.0.0. They exercise AgentFootprint 15.0.0, FootPrintJS
+14.0.0 and Foottrace 2.3.2 on React 18 and 19 with Node.js 22 and 24. Hosted CI verifies the stable
 registry archives against their committed lock entries, compares installed
 files and checks that the runtime uses one physical Foottrace package.
 
