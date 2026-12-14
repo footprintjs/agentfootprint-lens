@@ -1,0 +1,180 @@
+{
+  "attention": {
+    "status": "ready",
+    "result": {
+      "tool": "attention_list",
+      "mode": "recorded-evidence",
+      "finding": {
+        "nodes": [],
+        "confidence": "incomplete",
+        "gaps": [
+          {
+            "code": "not-collected",
+            "evidence": []
+          }
+        ]
+      },
+      "interpretation": "Not sure, because coverage is incomplete. An absent mark is not proof of a healthy or reached step."
+    },
+    "targets": [
+      {
+        "nodeId": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+        "label": "Model answer"
+      }
+    ]
+  },
+  "root": {
+    "status": "ready",
+    "result": {
+      "tool": "root_cause",
+      "mode": "recorded-evidence",
+      "finding": {
+        "nodeId": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+        "attention": [],
+        "path": [],
+        "alternatives": [],
+        "backward": {
+          "nodes": [
+            "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+            "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"systemPromptInjections\"}",
+            "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"iteration\"}",
+            "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"history\"}",
+            "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"dynamicToolSchemas\"}",
+            "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"sf-cache#14\",\"commitIdx\":13,\"key\":\"cacheMarkers\"}",
+            "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"cachingDisabled\"}",
+            "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"totalInputTokens\"}"
+          ],
+          "edges": [
+            {
+              "from": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+              "to": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"systemPromptInjections\"}",
+              "kind": "data",
+              "attribution": "per-write",
+              "evidence": [
+                "commit:0"
+              ]
+            },
+            {
+              "from": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+              "to": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"iteration\"}",
+              "kind": "data",
+              "attribution": "per-write",
+              "evidence": [
+                "commit:0"
+              ]
+            },
+            {
+              "from": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+              "to": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"history\"}",
+              "kind": "data",
+              "attribution": "per-write",
+              "evidence": [
+                "commit:0"
+              ]
+            },
+            {
+              "from": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+              "to": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"dynamicToolSchemas\"}",
+              "kind": "data",
+              "attribution": "per-write",
+              "evidence": [
+                "commit:0"
+              ]
+            },
+            {
+              "from": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+              "to": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"sf-cache#14\",\"commitIdx\":13,\"key\":\"cacheMarkers\"}",
+              "kind": "data",
+              "attribution": "per-write",
+              "evidence": [
+                "commit:13"
+              ]
+            },
+            {
+              "from": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+              "to": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"cachingDisabled\"}",
+              "kind": "data",
+              "attribution": "per-write",
+              "evidence": [
+                "commit:0"
+              ]
+            },
+            {
+              "from": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"call-llm#18\",\"commitIdx\":15,\"key\":\"llmLatestContent\"}",
+              "to": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"totalInputTokens\"}",
+              "kind": "data",
+              "attribution": "per-write",
+              "evidence": [
+                "commit:0"
+              ]
+            }
+          ],
+          "confidence": "incomplete",
+          "gaps": [
+            {
+              "code": "not-collected",
+              "evidence": []
+            },
+            {
+              "code": "untracked-input",
+              "evidence": []
+            },
+            {
+              "code": "node-limit",
+              "nodeId": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"totalOutputTokens\"}",
+              "evidence": []
+            },
+            {
+              "code": "node-limit",
+              "nodeId": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"activeInjections\"}",
+              "evidence": []
+            },
+            {
+              "code": "edge-limit",
+              "nodeId": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"sf-cache#14\",\"commitIdx\":13,\"key\":\"cacheMarkers\"}",
+              "evidence": []
+            }
+          ]
+        },
+        "impact": {
+          "nodes": [],
+          "edges": [],
+          "confidence": "incomplete",
+          "gaps": [
+            {
+              "code": "not-collected",
+              "evidence": []
+            }
+          ]
+        },
+        "confidence": "incomplete",
+        "gaps": [
+          {
+            "code": "not-collected",
+            "evidence": []
+          },
+          {
+            "code": "untracked-input",
+            "evidence": []
+          },
+          {
+            "code": "node-limit",
+            "nodeId": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"totalOutputTokens\"}",
+            "evidence": []
+          },
+          {
+            "code": "node-limit",
+            "nodeId": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"seed#0\",\"commitIdx\":0,\"key\":\"activeInjections\"}",
+            "evidence": []
+          },
+          {
+            "code": "edge-limit",
+            "nodeId": "record:{\"address\":{\"logRunId\":\"1797252432544-0000000001\",\"drillPath\":[]},\"runtimeStageId\":\"sf-cache#14\",\"commitIdx\":13,\"key\":\"cacheMarkers\"}",
+            "evidence": []
+          }
+        ]
+      },
+      "interpretation": "Not sure, because the returned gaps prevent a unique supported root. Alternatives are not confirmed causes."
+    }
+  }
+}
