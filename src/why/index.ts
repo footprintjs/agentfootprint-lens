@@ -120,3 +120,9 @@ export {
   type TagLegend,
   type TagLegendEntry,
 } from '../core/tags/index.js';
+
+// Inspect a saved dependency on demand, without opening a complete run.
+export { SavedCausePanel, type SavedCausePanelProps } from '../react/savedCause/SavedCausePanel.js';
+export type {
+  SavedCauseReader, SavedCauseReply, SavedCauseRequest, SavedCauseTarget,
+} from '../core/savedCause/types.js';
