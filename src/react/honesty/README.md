@@ -71,8 +71,21 @@ export function VerificationReplay({ recording, startEventIndex }: {
 }
 ```
 
-Selecting a verifier or the assessment moves the shared cursor to its
-original decision commit. “Inspect evidence” opens the report commit for
+Keep the `useSharedCursor` owner mounted and pass that same controller to
+the execution and verifier views. The verifier reader checks that the
+controller belongs to this recorder. A manually assembled controller or
+a replaced `moveTo` cannot establish that link. Other views still accept
+their usual controllers.
+
+Selecting a verifier or the assessment keeps its exact invocation, runtime
+stage and local commit. A coarser timeline can show the enclosing Final
+step. Visiting that timeline preserves the child decision, even when a
+filter hides the enclosing step. Moving the timeline to the parent alone
+does not select a particular check. Set `theme.current` to style the
+selected stage in both views.
+
+On a prefix-only recording, Lens uses the exact source position.
+“Inspect evidence” opens the report commit for
 a linked artifact and lists only its reference number. A comparison can
 also use in-memory evidence without an artifact link. Narrow panes and
 longer branches show the same decisions as a list. Omit `verification`

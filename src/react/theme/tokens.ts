@@ -47,6 +47,7 @@ export const RAW_DEFAULTS = {
 
   // Accent / state
   primary: '#6366f1',
+  nodeCursor: '#6366f1',
   success: '#22c55e',
   error: '#ef4444',
   warning: '#f59e0b',
@@ -124,6 +125,7 @@ export const T = {
 
   // Accent / state
   primary: v('color-primary', RAW_DEFAULTS.primary),
+  nodeCursor: v('node-cursor', RAW_DEFAULTS.nodeCursor),
   success: v('color-success', RAW_DEFAULTS.success),
   error: v('color-error', RAW_DEFAULTS.error),
   warning: v('color-warning', RAW_DEFAULTS.warning),

@@ -40,7 +40,7 @@ function DecisionButton({ id, compact }: { id: string; compact?: boolean }) {
       aria-label={decision ? 'Inspect verifier ' + decision.slot : 'Inspect assessment'}
       onClick={event => { event.stopPropagation(); view.inspect(stage); }}
       style={{ width, height, boxSizing: 'border-box', borderRadius: 11, textAlign: 'left',
-        background: T.bgElevated, border: '2px solid ' + (selected ? T.primary : T.border),
+        background: T.bgElevated, border: '2px solid ' + (selected ? T.nodeCursor : T.border),
         cursor: 'pointer', color: T.textPrimary, fontFamily: T.fontSans, padding: '10px 16px',
         ...(compact && { width: '100%', height: 'auto', minHeight: 46, padding: '8px 12px',
           display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2px 10px' }) }}>

@@ -62,6 +62,23 @@ describe('stepForAddress', () => {
 });
 
 describe('cursorForAddress — the law', () => {
+  it('requires the exact local commit, and never aliases a child to a different invocation', () => {
+    const { between } = axes();
+    const child = [1, 3].map(commitIdx => ({ ...between, runtimeStageId: 'final/check#9', commitIdx }));
+    const address = addressOf(child[1]!, ['final#8']);
+    const noMove = () => { throw Error('viewing an axis moved the cursor'); };
+    expect(cursorForAddress(child, address, noMove, ['final#8']).at.step).toBe(1);
+    expect(cursorForAddress(child, { ...address, commitIdx: 2 }, noMove, ['final#8']).at.step).toBe(-1);
+    expect(cursorForAddress(child, address, noMove).at.step).toBe(-1);
+    expect(cursorForAddress(child.slice(1), address, noMove, ['final#3']).at.step).toBe(-1);
+    const mounts = ['previous#2', 'final#4', 'final#8'].map((runtimeStageId, commitIdx) =>
+      ({ ...between, runtimeStageId, commitIdx }));
+    expect(cursorForAddress(mounts, address, noMove).at.step).toBe(2);
+    expect(cursorForAddress(mounts.slice(0, 2), address, noMove).at.step).toBe(-1);
+    expect(cursorForAddress(mounts.slice(0, 1), address, noMove).at.step).toBe(-1);
+    expect(cursorForAddress(mounts, address, noMove, ['other#1']).at.step).toBe(-1);
+  });
+
   it('a tab derives its step; a visit to the coarser axis and back rewrites nothing', () => {
     const { step, group, between } = axes();
     const moves: unknown[] = [];
