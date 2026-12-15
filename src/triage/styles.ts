@@ -4,6 +4,7 @@ export const triageStyles = `
 .lens-triage { container-type:inline-size; margin:0 0 22px; width:100%; min-width:0; }
 :where(.lens-triage) .nt-paper {
   color-scheme:light;
+  --nt-font-sans:system-ui,sans-serif; --nt-font-mono:ui-monospace,monospace;
   --nt-ink:#25221f; --nt-dim:#6a6259; --nt-rule:#cfc5b5;
   --nt-paper:#faf6ee; --nt-card:#fffdf7; --nt-hover:#ece5d6;
   --nt-badge:#fdf8ed; --nt-seed:#855011; --nt-focus:#5744ba;
@@ -17,7 +18,7 @@ export const triageStyles = `
   --nt-finding:#fffcf6; --nt-finding-rule:#ccc0a9; --nt-stripe:#6c4d9d;
   --nt-caption:#65418b; --nt-pressed:white;
 }
-.lens-triage[data-theme=dark] .nt-paper {
+.lens-triage[data-theme=dark] > .nt-paper {
   color-scheme:dark;
   --nt-ink:#edf1f6; --nt-dim:#b7c1d0; --nt-rule:#505b6c;
   --nt-paper:#1e242e; --nt-card:#2b3341; --nt-hover:#38445a;
@@ -34,7 +35,7 @@ export const triageStyles = `
 }
 :where(.lens-triage) .nt-paper { color:var(--nt-ink);
   background:var(--nt-paper); border:1px solid var(--nt-rule); border-radius:14px; overflow:hidden;
-  font:14px/1.45 system-ui,sans-serif; padding:clamp(10px,2cqw,23px); overflow-wrap:anywhere; }
+  font:14px/1.45 var(--nt-font-sans); padding:clamp(10px,2cqw,23px); overflow-wrap:anywhere; }
 :where(.lens-triage) .nt-paper * {box-sizing:border-box}
 :where(.lens-triage) .nt-paper button {color:inherit; font:inherit; cursor:pointer; border:1px solid var(--nt-rule); border-radius:7px;
   background:var(--nt-card); font-size:12px; font-weight:600; line-height:1.3; padding:6px 10px; transition:background .2s}
@@ -43,11 +44,11 @@ export const triageStyles = `
 :where(.lens-triage) .nt-paper button:hover:not(:disabled) {background:var(--nt-hover)}
 :where(.lens-triage) .nt-paper button[aria-pressed=true]:not([data-hop]) {color:var(--nt-pressed);background:var(--nt-ink);border-color:var(--nt-ink)}
 :where(.lens-triage) .nt-toolbar,:where(.lens-triage) .nt-controls,:where(.lens-triage) .nt-key {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-:where(.lens-triage) .nt-toolbar strong,:where(.lens-triage) .nt-seed,:where(.lens-triage) .nt-finding small {font:700 12px/1.3 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase}
+:where(.lens-triage) .nt-toolbar strong,:where(.lens-triage) .nt-seed,:where(.lens-triage) .nt-finding small {font:700 12px/1.3 var(--nt-font-mono);letter-spacing:.04em;text-transform:uppercase}
 :where(.lens-triage) .nt-toolbar strong {padding:6px 11px; border-radius:5px;color:var(--nt-badge);background:var(--nt-ink)}
 :where(.lens-triage) .nt-seed {color:var(--nt-seed);font-size:11px;padding:4px;}
 :where(.lens-triage) .nt-spacer {flex:auto}
-:where(.lens-triage) .nt-paper h2 {font:750 clamp(19px,3.2cqw,32px)/1.24 ui-monospace,monospace; margin:16px 0 4px;letter-spacing:-.05em; color:inherit}
+:where(.lens-triage) .nt-paper h2 {font:750 clamp(19px,3.2cqw,32px)/1.24 var(--nt-font-mono); margin:16px 0 4px;letter-spacing:-.05em; color:inherit}
 :where(.lens-triage) .nt-paper h2 span {font-weight:500;color:var(--nt-dim)}
 :where(.lens-triage) .nt-key,:where(.lens-triage) .nt-window,:where(.lens-triage) .nt-controls {color:var(--nt-dim); font-size:12px;font-variant-numeric:tabular-nums}
 :where(.lens-triage) .nt-key {margin:12px 0 6px;column-gap:14px;font-weight:600}
@@ -98,7 +99,7 @@ export const triageStyles = `
 :where(.lens-triage) .nt-finding {padding:13px 16px;background:var(--nt-finding);border:1px solid var(--nt-finding-rule);border-left:5px solid var(--nt-stripe);border-radius:6px;
   font-size:clamp(13px,1.5cqw,16px);line-height:1.45;min-height:106px}
 :where(.lens-triage) .nt-finding small {display:block;font-size:11px;color:var(--nt-caption);}
-:where(.lens-triage) .nt-finding strong {display:block;margin:5px 0;color:var(--nt-ink);font:700 clamp(16px,2.1cqw,23px)/1.35 ui-monospace,monospace;letter-spacing:-.04em}
+:where(.lens-triage) .nt-finding strong {display:block;margin:5px 0;color:var(--nt-ink);font:700 clamp(16px,2.1cqw,23px)/1.35 var(--nt-font-mono);letter-spacing:-.04em}
 @container (width > 710px) {
   :where(.lens-triage) .nt-link[data-wide=right] {left:calc(84% + 2px)}
   :where(.lens-triage) .nt-link[data-wide=left] {right:calc(84% + 2px);transform:scale(-1,1)}

@@ -3,6 +3,7 @@
 import { useEffect, useInsertionEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { DiagramDefinition, DiagramEdge, DiagramNode, DiagramReading, DiagramState } from './model.js';
 import { GroupedNodes } from './GroupedNodes.js';
+import { appearanceStyle, type TriageAppearance } from './appearance.js';
 import { triageStyles } from './styles.js';
 
 export type ReplayStep = Readonly<{ label: string; state: DiagramState; note: string }>;
@@ -11,6 +12,8 @@ export interface TriageDiagramProps {
   readonly title: ReactNode;
   /** Set by the embedding surface. Standalone diagrams retain their light background. */
   readonly mode?: 'light' | 'dark';
+  /** Optional host palette and fonts. Use with the corresponding light or dark mode. */
+  readonly appearance?: TriageAppearance;
   readonly subtitle?: ReactNode;
   readonly badge?: string;
   readonly summary?: ReactNode;
@@ -214,7 +217,7 @@ export function TriageDiagram(props: TriageDiagramProps) {
     document.head.appendChild(sheet);
   }, []);
   return <section className="lens-triage" data-theme={props.mode ?? 'light'} data-testid={testId} data-diagram-id={state.definition.id} aria-label="Triage View">
-    <div className="nt-paper" onClickCapture={event => {
+    <div className="nt-paper" style={appearanceStyle(props.appearance)} onClickCapture={event => {
       const button = (event.target as HTMLElement).closest('button');
       if (button && !button.closest('[data-triage-controls]')) props.spotlight?.stop();
     }}>

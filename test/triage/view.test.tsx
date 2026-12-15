@@ -95,3 +95,49 @@ it('folds a short event log without fetching data or sharing results across scop
   expect(screen.queryByText(/42 ms/)).toBeNull();
   expect(document.querySelectorAll('style[data-lens-triage]')).toHaveLength(1);
 });
+
+it('scopes appearance to one diagram and preserves selection across live theme changes', () => {
+  const appearance = {
+    bgPrimary: '#111827', bgSecondary: '#1f2937', bgTertiary: '#374151', bgElevated: '#334155',
+    textPrimary: '#fff', textSecondary: '#cbd5e1', border: '#475569', primary: 'var(--brand)',
+    fontSans: 'Inter, sans-serif', fontMono: 'Consolas, monospace',
+    '--nt-measured': 'transparent', '--nt-missing': '#fff',
+  };
+  const view = render(<>
+    <TriageDiagram state={result} title="First" mode="dark" appearance={appearance} />
+    <TriageDiagram state={initial} title="Second" />
+  </>);
+  const [first, second] = screen.getAllByRole('region', { name: 'Triage View' });
+  const paper = first.querySelector<HTMLElement>('.nt-paper')!;
+  const token = (name: string) => paper.style.getPropertyValue('--nt-' + name);
+  expect(token('paper')).toBe(appearance.bgPrimary);
+  expect(token('card')).toBe(appearance.bgSecondary);
+  expect(token('choice')).toBe(appearance.bgTertiary);
+  expect(token('finding')).toBe(appearance.bgElevated);
+  expect(token('focus')).toBe(appearance.primary);
+  expect(token('font-sans')).toBe(appearance.fontSans);
+  expect(token('font-mono')).toBe(appearance.fontMono);
+  expect(token('measured')).toBe('');
+  expect(token('missing')).toBe('');
+  expect(second.querySelector('.nt-paper')).not.toHaveAttribute('style');
+  const db = within(first).getByRole('button', { name: /Database/ });
+  fireEvent.click(db);
+  view.rerender(<><TriageDiagram state={result} title="First" appearance={{ primary: '#125499' }} />
+    <TriageDiagram state={initial} title="Second" /></>);
+  expect(first).toHaveAttribute('data-theme', 'light');
+  expect(token('focus')).toBe('#125499');
+  expect(token('paper')).toBe('');
+  expect(db).toHaveAttribute('aria-pressed', 'true');
+  expect(within(first).getByText('Cache hit')).toBeVisible();
+});
+
+it('passes view appearance through to replay without resetting the current step', () => {
+  const props = { title: 'Orders', topology: design, scope: call.scope, events: [], replay };
+  const view = render(<TriageView {...props} appearance={{ textPrimary: '#1a1a1a' }} />);
+  const paper = view.container.querySelector<HTMLElement>('.nt-paper')!;
+  expect(paper.style.getPropertyValue('--nt-ink')).toBe('#1a1a1a');
+  fireEvent.click(screen.getByRole('button', { name: 'Previous evidence step' }));
+  view.rerender(<TriageView {...props} theme="dark" />);
+  expect(paper.style.getPropertyValue('--nt-ink')).toBe('');
+  expect(screen.getByText('Checking the database')).toBeVisible();
+});

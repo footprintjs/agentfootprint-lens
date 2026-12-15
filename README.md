@@ -28,7 +28,7 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 
 ## Triage View beta
 
-Install `agentfootprint-lens@0.99.0-beta.0` with the peers in the quick start. Import the optional React entry for an investigation that changes as tool results arrive. It includes scoped styles and does not fetch data.
+Install `agentfootprint-lens@0.99.0-beta.1` with the peers in the quick start. Import the optional React entry for an investigation that changes as tool results arrive. It includes scoped styles and does not fetch data.
 
 ```tsx
 import { TriageView, type DiagramUpdate } from 'agentfootprint-lens/triage';
@@ -63,6 +63,26 @@ Render with `received` set to 0, 1 and 2 to see unchecked, checking and complete
 - Provide 1–32 distinct nodes. Connections in the design start unverified. Confirm an edge only when a result establishes the relationship. A missing measurement can still have a verified mapping.
 - Authorize observations in the host. Give each investigation a unique scope and each call a unique ID. Start a new scope and discard old events when access, time window or design changes. Each completion covers exactly the nodes in its start. Overlapping calls supersede older batches.
 - Provide optional `renderIcon`, `layerInfo` and `renderNext` for domain details. Team bands and links follow the topology. Cycles, wide branches and links spanning intermediate layers use an explicit connection list.
+
+### Match the host application
+
+Both components accept an optional `appearance` object. Pass trusted app colors or CSS variables with the matching mode. A partial palette keeps the other defaults. Changing the palette preserves the current selection and replay position.
+
+```tsx
+import type { TriageAppearance } from 'agentfootprint-lens/triage';
+
+const appearance: TriageAppearance = {
+  bgPrimary: 'var(--app-bg)', bgSecondary: 'var(--panel-bg)',
+  bgTertiary: 'var(--control-bg)', bgElevated: 'var(--summary-bg)',
+  textPrimary: 'var(--text)', textSecondary: 'var(--secondary-text)',
+  border: 'var(--border)', primary: 'var(--accent)',
+  fontSans: 'system-ui, sans-serif', fontMono: 'ui-monospace, monospace',
+};
+// Pass appearance={appearance} with theme={mode} on TriageView
+// or with mode={mode} on TriageDiagram.
+```
+
+Choose readable text and accent colors on every supplied surface. Lens keeps its own light and dark evidence colors for checks, measurements, mappings and missing data, plus the verified and unverified links. Omit `appearance` for the original palette.
 
 ## 30-second quick start
 
