@@ -26,6 +26,64 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 
 ---
 
+## Triage View beta
+
+Install `agentfootprint-lens@0.99.0-beta.1` with the peers in the quick start. Import the optional React entry for an investigation that changes as tool results arrive. It includes scoped styles and does not fetch data.
+
+```tsx
+import { TriageView, type DiagramUpdate } from 'agentfootprint-lens/triage';
+
+const topology = {
+  id: 'shop',
+  groups: [{ id: 'web', label: 'Web' }, { id: 'data', label: 'Data' }],
+  nodes: [
+    { id: 'orders', label: 'Orders', group: 'web' },
+    { id: 'db', label: 'Database', group: 'data', icon: 'database' },
+  ],
+  edges: [{ from: 'orders', to: 'db' }],
+};
+
+const call = { scope: 'checkout-217', toolCallId: 'lookup-1' };
+const events: DiagramUpdate[] = [
+  { ...call, phase: 'start', nodeIds: ['orders', 'db'] },
+  { ...call, phase: 'end', nodes: [
+    { nodeId: 'orders', status: 'mapped', label: 'Found' },
+    { nodeId: 'db', status: 'measured', value: 42, unit: 'ms', source: 'Query log' },
+  ], edges: [{ from: 'orders', to: 'db' }] },
+];
+
+export function Investigation({ received = 1 }) {
+  return <TriageView title="Order lookup" topology={topology}
+    scope={call.scope} events={events.slice(0, received)} theme="dark" />;
+}
+```
+
+Render with `received` set to 0, 1 and 2 to see unchecked, checking and completed states. For live updates, append each authorized event to an immutable list. For longer streams, initialize `createDiagram(topology, scope)`, fold each event with `updateDiagram(state, event)` and render `<TriageDiagram state={state} title="Order lookup" />`. Optional `replay` steps carry a label, note and state for one investigation. The current state supplies the final frame. Select a layer to inspect its reading.
+
+- Provide 1–32 distinct nodes. Connections in the design start unverified. Confirm an edge only when a result establishes the relationship. A missing measurement can still have a verified mapping.
+- Authorize observations in the host. Give each investigation a unique scope and each call a unique ID. Start a new scope and discard old events when access, time window or design changes. Each completion covers exactly the nodes in its start. Overlapping calls supersede older batches.
+- Provide optional `renderIcon`, `layerInfo` and `renderNext` for domain details. Team bands and links follow the topology. Cycles, wide branches and links spanning intermediate layers use an explicit connection list.
+
+### Match the host application
+
+Both components accept an optional `appearance` object. Pass trusted app colors or CSS variables with the matching mode. A partial palette keeps the other defaults. Changing the palette preserves the current selection and replay position.
+
+```tsx
+import type { TriageAppearance } from 'agentfootprint-lens/triage';
+
+const appearance: TriageAppearance = {
+  bgPrimary: 'var(--app-bg)', bgSecondary: 'var(--panel-bg)',
+  bgTertiary: 'var(--control-bg)', bgElevated: 'var(--summary-bg)',
+  textPrimary: 'var(--text)', textSecondary: 'var(--secondary-text)',
+  border: 'var(--border)', primary: 'var(--accent)',
+  fontSans: 'system-ui, sans-serif', fontMono: 'ui-monospace, monospace',
+};
+// Pass appearance={appearance} with theme={mode} on TriageView
+// or with mode={mode} on TriageDiagram.
+```
+
+Choose readable text and accent colors on every supplied surface. Lens keeps its own light and dark evidence colors for checks, measurements, mappings and missing data, plus the verified and unverified links. Omit `appearance` for the original palette.
+
 ## 30-second quick start
 
 ```bash

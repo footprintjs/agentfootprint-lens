@@ -22,6 +22,7 @@ const surfaces = {
   'agentfootprint-lens': ['Lens', 'Replay', 'observeRecording'],
   'agentfootprint-lens/core': ['LensRecorder', 'observeRecording', 'buildGroups', 'datasetTimeAxisOf'],
   'agentfootprint-lens/why': ['WhyLens'],
+  'agentfootprint-lens/triage': ['TriageView', 'TriageDiagram', 'createDiagram', 'updateDiagram'],
   'agentfootprint-lens/skillgraph': ['SkillGraphDebugger'],
   'agentfootprint-lens/context': ['ContextView'],
   'agentfootprint/observe': ['BoundaryRecorder'],

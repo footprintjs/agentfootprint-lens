@@ -7,11 +7,14 @@ import type { RuntimeSnapshot } from 'footprintjs';
 import { Lens, Replay } from 'agentfootprint-lens';
 import { WhyLens } from 'agentfootprint-lens/why';
 import { SkillGraphDebugger } from 'agentfootprint-lens/skillgraph';
+import { TriageView, TriageDiagram, type TriageAppearance, type TriageDiagramProps, type TriageViewProps } from 'agentfootprint-lens/triage';
 import { ContextView } from 'agentfootprint-lens/context';
 
-// All five public doors participate in each strict consumer resolution. This
+// The public components participate in each strict consumer resolution. This
 // traverses their declarations, including React and the installed Flow Lens.
-export const publicComponents = { Lens, Replay, WhyLens, SkillGraphDebugger, ContextView };
+const appearance: TriageAppearance = { bgPrimary: 'var(--canvas)', fontSans: 'system-ui' };
+export const triageTheme: Pick<TriageDiagramProps, 'appearance'> & Pick<TriageViewProps, 'appearance'> = { appearance };
+export const publicComponents = { Lens, Replay, WhyLens, SkillGraphDebugger, ContextView, TriageView, TriageDiagram };
 
 const recorder = new BoundaryRecorder();
 const canonicalIndex = new CommitRangeIndex<BoundaryRangeLabel>();

@@ -1,6 +1,6 @@
 {
   "name": "agentfootprint-lens",
-  "version": "0.98.0",
+  "version": "0.99.0-beta.1",
   "description": "Why Lens: React components for inspecting recorded agentfootprint prompts, tool calls, context and decisions.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -76,6 +76,16 @@
         "types": "./dist/recording-react.d.cts",
         "default": "./dist/recording-react.cjs"
       }
+    },
+    "./triage": {
+      "import": {
+        "types": "./dist/triage.d.ts",
+        "default": "./dist/triage.js"
+      },
+      "require": {
+        "types": "./dist/triage.d.cts",
+        "default": "./dist/triage.cjs"
+      }
     }
   },
   "typesVersions": {
@@ -97,6 +107,9 @@
       ],
       "recording/react": [
         "./dist/recording-react.d.ts"
+      ],
+      "triage": [
+        "./dist/triage.d.ts"
       ]
     }
   },
@@ -186,7 +199,8 @@
   },
   "publishConfig": {
     "access": "public",
-    "provenance": true
+    "provenance": true,
+    "tag": "beta"
   },
   "dependencies": {
     "dagre": "^0.8.5"

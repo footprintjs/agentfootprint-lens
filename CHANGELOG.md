@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.99.0-beta.1] - 2026-12-15
+
+### Added
+
+- Triage View and Triage Diagram accept an optional host palette and fonts through `appearance`. Switching themes preserves layer selection and replay position. Evidence colors still follow the light or dark mode.
+
+## [0.99.0-beta.0] - 2026-12-14
+
+### Added
+
+- Render live checks and replay scoped observations with the optional `agentfootprint-lens/triage` entry. Group nodes by team, inspect readings and distinguish possible connections from verified links.
+
 ## [0.98.0] - 2026-12-14
 
 ### Added

@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { T, RAW_DEFAULTS, MODE_PALETTES, AGENT_COLORS, agentColor } from './tokens.js';
 import { LENS_STYLESHEET } from '../lensStyles.js';
+import { triageStyles } from '../../triage/styles.js';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -214,7 +215,7 @@ describe('lens theme tokens — the agent swatch palette', () => {
 
 describe('the shipped stylesheet covers the class-styled components', () => {
   /**
-   * Every `lens-*` class name a component puts in a `className`. Read from
+   * Every `lens-*` and `nt-*` class name a component puts in a `className`. Read from
    * quoted strings in the `.tsx` files only — a class name is always the whole
    * (or the leading part of the) string it appears in, which keeps prose in
    * comments out of the scan.
@@ -223,9 +224,9 @@ describe('the shipped stylesheet covers the class-styled components', () => {
     const names = new Set<string>();
     for (const file of sourceFiles(SRC).filter((f) => f.endsWith('.tsx'))) {
       const text = readFileSync(file, 'utf8');
-      for (const match of text.matchAll(/(['"`])(\s?lens-[^'"`]*)\1/g)) {
+      for (const match of text.matchAll(/(['"`])(\s?(?:lens|nt)-[^'"`]*)\1/g)) {
         for (const word of match[2]!.split(/\s+/)) {
-          if (/^lens-[a-zA-Z0-9_-]+$/.test(word)) names.add(word);
+          if (/^(?:lens|nt)-[a-zA-Z0-9_-]+$/.test(word)) names.add(word);
         }
       }
     }
@@ -235,9 +236,11 @@ describe('the shipped stylesheet covers the class-styled components', () => {
   /** Is `name` styled — as a class rule, or as a keyframes name? */
   function isDefined(name: string): boolean {
     const boundary = '(?![a-zA-Z0-9_-])';
+    // The optional triage entry ships its own scoped sheet.
+    const sheet = name === 'lens-triage' || name.startsWith('nt-') ? triageStyles : LENS_STYLESHEET;
     return (
-      new RegExp(`\\.${name}${boundary}`).test(LENS_STYLESHEET) ||
-      new RegExp(`@keyframes ${name}${boundary}`).test(LENS_STYLESHEET)
+      new RegExp(`\\.${name}${boundary}`).test(sheet) ||
+      new RegExp(`@keyframes ${name}${boundary}`).test(sheet)
     );
   }
 

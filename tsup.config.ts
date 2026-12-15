@@ -6,6 +6,7 @@ export default defineConfig({
   // feature have separate entries so server readers never load React/EUI.
   entry: {
     index: "src/index.ts",
+    triage: "src/triage/index.ts",
     core: "src/core/index.ts",
     why: "src/why/index.ts",
     skillgraph: "src/skillgraph/index.ts",

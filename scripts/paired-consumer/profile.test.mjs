@@ -35,3 +35,17 @@ test('a private Lens projection, an RC or an unpinned runtime cannot qualify sta
   for (const version of ['21', '^21.0.0', '21.0.0-rc.0', '20.24.0', '22.0.0', 'latest'])
     assert.throws(() => profile(source, version));
 });
+
+test('only an explicit beta tag permits a numbered Lens beta beside a stable runtime', () => {
+  const build = (version, tag) => ({ ...source, version, publishConfig: { tag } });
+  const beta = build('0.99.0-beta.0', 'beta');
+  assert.equal(profile(beta, '21.4.1').devDependencies['agentfootprint-lens'],
+    'file:agentfootprint-lens-0.99.0-beta.0.tgz');
+  assert.equal(profile(build('0.98.0', undefined), '21.4.1').devDependencies['agentfootprint-lens'],
+    'file:agentfootprint-lens-0.98.0.tgz');
+  for (const [version, tag] of [
+    ['0.99.0-beta.0', undefined], ['0.99.0-beta.0', 'latest'], ['0.99.0', 'beta'],
+    ['0.99.0-beta.01', 'beta'], ['0.99.0-rc.0', 'beta'], ['0.99.0-beta.1/file', 'beta'],
+  ]) assert.throws(() => profile(build(version, tag), '21.4.1'));
+  assert.throws(() => profile(beta, '21.4.1-beta.0'));
+});
