@@ -55,13 +55,13 @@ function readSettlements(rows: readonly object[]): ReadonlyMap<string, Settlemen
 }
 
 /** Resolve the selected event's exact recorded state for every Honesty reader. */
-export function readHonestyState(recording: unknown, address: HonestyEventAddress | undefined): Record<string, unknown> | undefined {
+export function readHonestyPrefix(recording: unknown, address: HonestyEventAddress | undefined) {
   const position = address?.sourcePosition;
   if (address === undefined || position === undefined || position.committedThroughIdx > maxCommitIndex) return;
   try {
     const prefix = resolveAdmittedSourcePrefix(own(object(recording), 'snapshot'), position);
     if (prefix.status !== 'available' || prefix.state.status !== 'available') return;
-    return prefix.state.folded.state;
+    return prefix.state;
   } catch {
     return undefined;
   }

@@ -1,10 +1,12 @@
 /// <reference lib="es2022.intl" />
 
 import { object, own } from '../cursor/sourcePosition.js';
+import { verificationDelivery } from './verificationDelivery.js';
 import { readResponse } from './readResponse.js';
 import { readStanding, type HonestyStanding } from './readStanding.js';
 import { readToolActivity, type HonestyToolActivity } from './readToolActivity.js';
-import { readHonestyState, readToolLedger } from './readToolLedger.js';
+import { readHonestyPrefix, readToolLedger } from './readToolLedger.js';
+import { readVerification, type VerificationTrace } from './readVerification.js';
 import { readReasonRows, type HonestyReasonRow } from './readReasonRows.js';
 import { readTurnEvents, type HonestyEventAddress, type RecordedTurnEvent } from './readTurnEvents.js';
 
@@ -53,6 +55,8 @@ export interface HonestyTurn {
   readonly sentences: readonly HonestySentence[];
   readonly reasons: readonly HonestyReasonRow[];
   readonly steps: readonly HonestyStep[];
+  /** Only present when this turn records unambiguous, admitted verifier decisions. */
+  readonly verification?: VerificationTrace;
 }
 
 const empty: Readonly<Record<HonestyStep['id'], string>> = {
@@ -176,7 +180,13 @@ export function projectHonestyTurn(recording: unknown, selection: HonestyTurnSel
     const sentences = sentencesOf(answer.kind === 'text' ? answer.text : '', checked);
     if (sentences === undefined) return unavailableTurn(unavailable['too-long']);
 
-    const state = readHonestyState(recording, last?.address);
+    const prefix = readHonestyPrefix(recording, last?.address);
+    const state = prefix?.folded.state;
+    const position = terminal?.address.sourcePosition;
+    const delivery = !refused && standing.status === 'recorded' && standing.address === terminal?.address &&
+      prefix && position?.engineRunId === runId && answer.kind === 'text'
+      ? verificationDelivery(events, position, answer.text, standing.standing) : undefined;
+    const verification = delivery && prefix && position ? readVerification(prefix, position, delivery) : undefined;
     const reasons = refused ? [] : readReasonRows(standing, terminal, recording, state);
     const activity = readToolActivity(events, readToolLedger(state, last?.address));
     const tools = activity.map(row => ({
@@ -198,6 +208,7 @@ export function projectHonestyTurn(recording: unknown, selection: HonestyTurnSel
     }];
     return {
       trust,
+      ...(verification && { verification }),
       sentences,
       reasons,
       steps: [

@@ -29,7 +29,7 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 ## 30-second quick start
 
 ```bash
-npm install agentfootprint@^21.4.1 agentfootprint-lens@0.98.0 footprintjs@^15.0.0 \
+npm install agentfootprint@^21.4.1 agentfootprint-lens@0.99.0 footprintjs@^15.0.0 \
   foottrace@^3.4.0 footprint-explainable-ui@^4.0.0 @xyflow/react@^12
 npm ls foottrace --all
 ```
@@ -79,6 +79,16 @@ reason. These headings preserve the existing row text, order and evidence
 pointers; they derive no new verdict. New attempt summaries use `answered` and
 `effect`. Historical narrative text, including `succeeded`, remains recorded
 data and is not rewritten by Lens.
+
+### Inspect a recorded verifier decision
+
+When a recording includes native STAND verifier stages, pass the turn from
+`projectHonestyTurn` as the `verification` prop on `Lens`. Select a check to
+see its outcome and open the exact commit. If a check links to an artifact,
+Lens shows the reference number while keeping the value hidden.
+
+Use the normal Lens view if `turn.verification` is absent. Older recordings
+and runs without these stages still work. See the [React replay example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.99.0/src/react/honesty/README.md#inspect-native-verifier-decisions).
 
 ### Reading AgentFootprint 15 evidence
 

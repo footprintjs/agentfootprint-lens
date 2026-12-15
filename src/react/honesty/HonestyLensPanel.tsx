@@ -116,6 +116,16 @@ function SelectedTurnPanel({ turn, onInspect }: Omit<HonestyLensPanelProps, 'tur
           <div>
             <h3>{step.headline}</h3>
             {selected === 'A' && sentenceNote !== undefined && <p>{sentenceNote}</p>}
+            {selected === 'A' && turn.verification && (
+              <ol aria-label="Recorded verifier decisions">
+                {turn.verification.stages.map(item => (
+                  <li key={item.slot}>
+                    <strong>{item.verifier ?? 'Verifier ' + item.slot} · {item.status}</strong>
+                    {' '}{item.explanation}
+                  </li>
+                ))}
+              </ol>
+            )}
             {selected === 'N' && turn.reasons.length > 0 ? (
               <ul>{reasons.map(reason => (
                 <li key={reason.evidence.reasonIndex}>

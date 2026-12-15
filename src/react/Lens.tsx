@@ -104,6 +104,8 @@ import { useBookmarkSidecar, type UseBookmarkSidecarResult } from "./hooks/useBo
 import { bookmarksToMarks, localStorageBookmarkStore, type BookmarkStore } from "../core/bookmarks/index.js";
 import { tagLegend, tagAxisPositions, type TagLegend } from "../core/tags/index.js";
 import { snapshotOfRunner, snapshotLogKey } from "../core/utils/snapshotOfRunner.js";
+import type { HonestyTurn } from '../core/honesty/projectHonestyTurn.js';
+import { VerifierLens } from './honesty/VerifierLens.js';
 // eui's neutral node-collapse transform. The PREDICATE stays here (the lens is
 // the agentfootprint-aware layer); eui only ever sees a function.
 import { collapseTraceGraph } from "footprint-explainable-ui/flowchart";
@@ -123,6 +125,8 @@ export type LensRunnerLike = import("agentfootprint").Runner;
 export type { LensTheme } from "./theme/index.js";
 
 export interface LensProps {
+  /** Inspect native verifier decisions from projectHonestyTurn on this recording. */
+  readonly verification?: HonestyTurn;
   /** The recorder that was observing the run. Drives EventStream +
    *  Summary + selected-node detail. */
   readonly recorder: LensRecorder;
@@ -554,6 +558,7 @@ export const Lens: React.FC<LensProps> = (props) => {
     || (props.runner !== undefined && props.runner !== props.recordingSource.observed.runner))) {
     return <p role="status">The recording source does not match this reader.</p>;
   }
+  if (props.verification !== undefined) return <VerifierLens {...props} />;
   if (props.recordingSource !== undefined && props.shared === undefined) return <SourceOwnedLens {...props} />;
   return props.shared?.target?.kind === 'source-prefix'
     ? <SourcePrefixLens {...props} shared={props.shared} />
