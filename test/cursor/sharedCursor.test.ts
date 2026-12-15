@@ -62,6 +62,23 @@ describe('stepForAddress', () => {
 });
 
 describe('cursorForAddress — the law', () => {
+  it('keeps a drilled mount when its own step and milestone use different indices', () => {
+    const { recorder } = load('flat-dynamic-tools');
+    const drill = ['sf-tools#11'];
+    const step = scrubAxisFor(recorder, 'step', drill);
+    const group = scrubAxisFor(recorder, 'group', drill);
+    expect(step[0]!.kind).toBe('commit');
+    expect(group[0]!.kind).toBe('group-start');
+    expect(step[0]!.commitIdx).not.toBe(group[0]!.commitIdx);
+    const noMove = () => { throw Error('visiting a mount moved the cursor'); };
+    for (const [from, to] of [[step, group], [group, step]] as const) {
+      const held = addressOf(from[0]!, drill);
+      expect(cursorForAddress(to, held, noMove, drill).at.commitIdx).toBe(to[0]!.commitIdx);
+      expect(cursorForAddress(from, held, noMove, drill).at.commitIdx).toBe(held.commitIdx);
+      expect(cursorForAddress([...to, ...to], held, noMove, drill).at.step).toBe(-1);
+    }
+  });
+
   it('requires the exact local commit, and never aliases a child to a different invocation', () => {
     const { between } = axes();
     const child = [1, 3].map(commitIdx => ({ ...between, runtimeStageId: 'final/check#9', commitIdx }));

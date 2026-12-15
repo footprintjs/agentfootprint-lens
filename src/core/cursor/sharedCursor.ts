@@ -107,9 +107,10 @@ function projectAddress(
   const resolved = resolveNavigation(positions, address.runtimeStageId);
   if (!resolved.ok) return -1;
   if (resolved.match === 'exact') {
-    // In a child log an absent commit cannot borrow another occurrence.
-    // Across logs only globally unambiguous runtime identities are usable.
-    if (local) return -1;
+    // A drilled mount itself has a step commit and a milestone boundary.
+    // They need not share an index. A child still needs its own exact commit.
+    if (local && (resolved.runtimeStageId !== path[path.length - 1]
+      || positions[resolved.step]?.runtimeGroupId !== resolved.runtimeStageId)) return -1;
     return positions.some((p, i) => i !== resolved.step && p.runtimeStageId === address.runtimeStageId)
       ? -1 : resolved.step;
   }
