@@ -33,7 +33,7 @@ const surfaces = {
   'footprint-explainable-ui': ['coolDark', 'coolLight', 'tokensToCSSVars'],
   'footprint-explainable-ui/flowchart': [
     'GroupContainerNode', 'SlotPillNode', 'StageNode', 'TracedFlow',
-    'collapseTraceGraph', 'createTraceRuntimeOverlay',
+    'collapseTraceGraph', 'createDagreTraceLayout', 'createTraceRuntimeOverlay',
     'createTraceStructureRecorder', 'overlayFromSnapshot',
   ],
 };

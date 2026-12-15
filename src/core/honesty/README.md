@@ -23,3 +23,18 @@ redaction marker using the selected run's snapshot and leaves it ambiguous when
 that run's recorder evidence is missing.
 
 The panel reasons retain the recorded assessment order. A row links to the reason's position in the assessment event. When the exact terminal prefix can be read, the producer's saved assessment fold supplies the corresponding witness, declared words and failure category. The reader avoids the final snapshot's shared state when replay selects an earlier turn. Missing witnesses leave the recorded reason text.
+
+## Recorded verifier decisions
+
+A completed turn can carry `turn.verification` when the saved Final branch
+contains native decision commits. Each stage addresses the original local
+commit and one admitted answer check. A stage records the decision after
+comparison and permission checks have settled. Its timestamp does not
+measure comparison time. “Supported” describes agreement with evidence
+made available to that check. It makes no claim about the outside world.
+
+The reader binds the recorded answer, standing and assessed turn to the
+same Final invocation. Missing, masked, conflicting or unsupported links
+leave the trace unavailable. A genuinely unreachable check remains
+unverified alongside any admitted comparisons. Earlier recordings continue
+to show the existing turn summary. See the [panel example](../../react/honesty/README.md).

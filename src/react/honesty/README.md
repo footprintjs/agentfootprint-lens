@@ -42,3 +42,38 @@ position is unavailable. Back restores the answer's step, sentence, scroll
 and focus. If the shared cursor moved during inspection, Back keeps the
 new position and offers “Return to original step”. Keep the key stable for
 the same recording and turn. A different key discards the prior return point.
+
+## Inspect native verifier decisions
+
+Read the projected turn and chart from the same saved run. Keep the snapshot,
+events and build-time structure together. Pass the event index of the selected
+turn start. Under a redaction policy, a missing answer or a hidden decision may
+leave the verifier view unavailable.
+
+```tsx
+import { useMemo } from 'react';
+import {
+  Lens, observeRecording, projectHonestyTurn, useSharedCursor, type Recording,
+} from 'agentfootprint-lens';
+
+export function VerificationReplay({ recording, startEventIndex }: {
+  recording: Recording;
+  startEventIndex: number;
+}) {
+  const { recorder, runner } = useMemo(() => observeRecording(recording), [recording]);
+  const shared = useSharedCursor(recorder, recording.snapshot);
+  const turn = useMemo(() => projectHonestyTurn(recording, { startEventIndex }),
+    [recording, startEventIndex]);
+  if (!runner || !turn.verification) return <p>No recorded verifier decisions.</p>;
+  return <div style={{ height: 480 }}>
+    <Lens recorder={recorder} runner={runner} verification={turn} shared={shared} />
+  </div>;
+}
+```
+
+Selecting a verifier or the assessment moves the shared cursor to its
+original decision commit. “Inspect evidence” opens the report commit for
+a linked artifact and lists only its reference number. A comparison can
+also use in-memory evidence without an artifact link. Narrow panes and
+longer branches show the same decisions as a list. Omit `verification`
+for the normal Lens view.

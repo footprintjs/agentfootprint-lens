@@ -42,6 +42,8 @@ import { withGroupEmphasisAll } from './group/groupEmphasis.js';
 import { ensureLensStyles } from './lensStyles.js';
 
 export interface LensFlowProps {
+  /** Size the native canvas when embedded in a shorter panel. */
+  readonly style?: React.CSSProperties;
   /**
    * The build-time chart to render: the `TraceGraph` (from
    * `structureGraphFromRunner`), the layout algorithm that positions it, and the
@@ -137,6 +139,7 @@ export interface LensFlowProps {
 
 export const LensFlow: React.FC<LensFlowProps> = ({
   chart,
+  style,
   currentSubflowId,
   nodeTypes,
   selectedRuntimeStageId,
@@ -204,6 +207,7 @@ export const LensFlow: React.FC<LensFlowProps> = ({
     <ChartGroupContext.Provider value={group}>
       <TracedFlow
         graph={chart.graph}
+        {...(style && { style })}
         {...(currentSubflowId !== undefined && {currentSubflowId})}
         {...(chart.layout && { layout: chart.layout })}
         {...(traceRuntimeOverlay && { overlay: traceRuntimeOverlay })}

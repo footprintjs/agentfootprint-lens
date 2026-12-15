@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.99.0] - 2026-12-15
+
+### Added
+
+- Inspect recorded STAND verifier decisions in Lens. Select a check or the answer assessment to visit its original commit. Linked artifacts appear by reference number. Missing, redacted or inconsistent decision records leave the verifier view unavailable.
+
 ## [0.98.0] - 2026-12-14
 
 ### Added
