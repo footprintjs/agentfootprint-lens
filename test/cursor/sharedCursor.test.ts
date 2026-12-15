@@ -62,6 +62,40 @@ describe('stepForAddress', () => {
 });
 
 describe('cursorForAddress — the law', () => {
+  it('keeps a drilled mount when its own step and milestone use different indices', () => {
+    const { recorder } = load('flat-dynamic-tools');
+    const drill = ['sf-tools#11'];
+    const step = scrubAxisFor(recorder, 'step', drill);
+    const group = scrubAxisFor(recorder, 'group', drill);
+    expect(step[0]!.kind).toBe('commit');
+    expect(group[0]!.kind).toBe('group-start');
+    expect(step[0]!.commitIdx).not.toBe(group[0]!.commitIdx);
+    const noMove = () => { throw Error('visiting a mount moved the cursor'); };
+    for (const [from, to] of [[step, group], [group, step]] as const) {
+      const held = addressOf(from[0]!, drill);
+      expect(cursorForAddress(to, held, noMove, drill).at.commitIdx).toBe(to[0]!.commitIdx);
+      expect(cursorForAddress(from, held, noMove, drill).at.commitIdx).toBe(held.commitIdx);
+      expect(cursorForAddress([...to, ...to], held, noMove, drill).at.step).toBe(-1);
+    }
+  });
+
+  it('requires the exact local commit, and never aliases a child to a different invocation', () => {
+    const { between } = axes();
+    const child = [1, 3].map(commitIdx => ({ ...between, runtimeStageId: 'final/check#9', commitIdx }));
+    const address = addressOf(child[1]!, ['final#8']);
+    const noMove = () => { throw Error('viewing an axis moved the cursor'); };
+    expect(cursorForAddress(child, address, noMove, ['final#8']).at.step).toBe(1);
+    expect(cursorForAddress(child, { ...address, commitIdx: 2 }, noMove, ['final#8']).at.step).toBe(-1);
+    expect(cursorForAddress(child, address, noMove).at.step).toBe(-1);
+    expect(cursorForAddress(child.slice(1), address, noMove, ['final#3']).at.step).toBe(-1);
+    const mounts = ['previous#2', 'final#4', 'final#8'].map((runtimeStageId, commitIdx) =>
+      ({ ...between, runtimeStageId, commitIdx }));
+    expect(cursorForAddress(mounts, address, noMove).at.step).toBe(2);
+    expect(cursorForAddress(mounts.slice(0, 2), address, noMove).at.step).toBe(-1);
+    expect(cursorForAddress(mounts.slice(0, 1), address, noMove).at.step).toBe(-1);
+    expect(cursorForAddress(mounts, address, noMove, ['other#1']).at.step).toBe(-1);
+  });
+
   it('a tab derives its step; a visit to the coarser axis and back rewrites nothing', () => {
     const { step, group, between } = axes();
     const moves: unknown[] = [];

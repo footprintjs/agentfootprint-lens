@@ -1,23 +1,21 @@
 import { useMemo, useState } from 'react';
-import { samePath, type SourcePosition } from '../../core/cursor/sourcePosition.js';
 import { resolveAdmittedSourcePrefix } from '../../core/cursor/sourcePrefix.js';
 import { readVerification, type RecordedStage, type VerificationTrace } from '../../core/honesty/readVerification.js';
 import type { HonestyTurn } from '../../core/honesty/projectHonestyTurn.js';
 import type { LensProps } from '../Lens.js';
 import { useSharedCursor } from '../useSharedCursor.js';
+import { cursorOwnsRecording } from '../cursorIntent.js';
+import { useLensRecorder } from '../hooks/useLensRecorder.js';
 import { lensThemeVars, T } from '../theme/index.js';
 import { VerifierChart } from './VerifierChart.js';
 import { verifierGraph } from './verifierGraph.js';
-
-function same(a: SourcePosition, b: SourcePosition) {
-  return a.logRunId === b.logRunId && a.engineRunId === b.engineRunId &&
-    a.committedThroughIdx === b.committedThroughIdx && samePath(a.drillPath, b.drillPath);
-}
+import { inspectDecision, selectedDecision } from './verifierNavigation.js';
 
 /** Recheck the submitted turn against this recorder. A selection never supplies its own proof. */
 function bind(recorder: LensProps['recorder'], runner: LensProps['runner'], turn?: HonestyTurn) {
   const proposed = turn?.verification;
-  if (!turn || !proposed || !runner || recorder.observedRunner() !== runner) return;
+  if (!turn || !proposed || !runner || recorder.observedRunner() !== runner ||
+      !recorder.hasSingleObservedSource()) return;
   const position = proposed.assessment.position;
   const prefix = resolveAdmittedSourcePrefix(runner.getLastSnapshot(), position);
   if (prefix.status !== 'available' || prefix.state.status !== 'available') return;
@@ -48,7 +46,9 @@ function Detail({ trace, active, trust, inspect }: {
       <strong>Verifier {decision.slot} · {decision.verifier ?? 'Unavailable'} · {decision.status}</strong>
       <p>{decision.explanation}</p>
       {decision.evidence.length > 0 ?
-        <button type="button" onClick={() => inspect(trace.report)}>Inspect evidence</button> :
+        <button type="button" style={{ background: T.bgSecondary, color: T.textPrimary, font: 'inherit',
+          border: '1px solid ' + T.border, borderRadius: 6, padding: '5px 10px', cursor: 'pointer' }}
+          onClick={() => inspect(trace.report)}>Inspect evidence</button> :
         <span>This check has no linked artifact reference.</span>}
     </> : active === trace.assessment ? <>
       <strong>Assess answer · {trust.title}</strong>
@@ -66,20 +66,21 @@ function Detail({ trace, active, trust, inspect }: {
 }
 
 /** One address owner for both the chart and the inspector, including an embedding Lens. */
-export function VerifierLens({ recorder, runner, shared, theme, verification: turn }: LensProps) {
+export function VerifierLens({ recorder, runner, shared, theme, verification: turn, recordingSource }: LensProps) {
   const local = useSharedCursor(shared ? undefined : recorder);
   const cursor = shared ?? local;
-  const [failed, setFailed] = useState(false);
-  const bound = useMemo(() => bind(recorder, runner, turn), [recorder, runner, turn]);
-  if (!bound || !turn || !cursor.selectSourcePrefix) {
+  const version = useLensRecorder(recorder).getVersion();
+  const bound = useMemo(() => bind(recorder, runner, turn), [recorder, runner, turn, version]);
+  const [failure, setFailure] = useState<{ trace: VerificationTrace; target: typeof cursor.target }>();
+  if (!bound || !turn || !cursorOwnsRecording(cursor, recorder)) {
     return <p role="status">No verifiable decision stages are available for this recording.</p>;
   }
   const { trace, graph } = bound;
-  const position = cursor.target?.kind === 'source-prefix' ? cursor.target.position : undefined;
-  const active = position && [...trace.stages, trace.assessment, trace.report].find(stage => same(stage.position, position));
+  const active = selectedDecision(trace, cursor);
+  const failed = failure?.trace === trace && failure.target === cursor.target;
   function inspect(stage: RecordedStage) {
-    const result = cursor.selectSourcePrefix?.(stage.position);
-    setFailed(result?.status !== 'available' || result.state.status !== 'available' || !same(result.position, stage.position));
+    const ok = recorder.getVersion() === version && inspectDecision(trace, stage, cursor, recordingSource);
+    setFailure(ok ? undefined : { trace, target: cursor.target });
   }
   return <section aria-label="STAND verification" style={{ ...lensThemeVars(theme), height: '100%',
     boxSizing: 'border-box', display: 'flex', flexDirection: 'column', overflow: 'auto',

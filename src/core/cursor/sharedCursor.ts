@@ -24,6 +24,7 @@
 import type { CursorPosition } from '../group/cursorPositionsAtDrill.js';
 import { stepForCommitIdx } from '../group/stepForCommitIdx.js';
 import { stepForRuntimeStageId } from '../group/stepForRuntimeStageId.js';
+import { resolveNavigation } from '../group/resolveNavigation.js';
 import { lensCursorFrom, type LensCursor } from './lensCursor.js';
 import { foldCommitIdxOf } from './foldAt.js';
 import type { SourcePosition, SourcePrefixResolution } from './sourcePrefix.js';
@@ -88,6 +89,35 @@ function sameDrill(a: readonly string[] | undefined, b: readonly string[]): bool
   return x.length === b.length && x.every((seg, i) => seg === b[i]);
 }
 
+/** A child commit is local to its invocation. A coarser view can show the
+ * exact enclosing mount, but it cannot use a sibling or an earlier step. */
+function projectAddress(
+  positions: readonly CursorPosition[], address: CursorAddress, axis: readonly string[],
+): number {
+  const path = address.drillPath ?? ROOT;
+  const local = sameDrill(path, axis);
+  if (local && (!path.length || !address.runtimeStageId)) return stepForAddress(positions, address);
+  if (!address.runtimeStageId) return -1;
+  if (axis.some((segment, i) => i < path.length && path[i] !== segment)) return -1;
+  if (local) {
+    const exact = positions.findIndex(p =>
+      p.runtimeStageId === address.runtimeStageId && p.commitIdx === address.commitIdx);
+    if (exact >= 0) return exact;
+  }
+  const resolved = resolveNavigation(positions, address.runtimeStageId);
+  if (!resolved.ok) return -1;
+  if (resolved.match === 'exact') {
+    // A drilled mount itself has a step commit and a milestone boundary.
+    // They need not share an index. A child still needs its own exact commit.
+    if (local && (resolved.runtimeStageId !== path[path.length - 1]
+      || positions[resolved.step]?.runtimeGroupId !== resolved.runtimeStageId)) return -1;
+    return positions.some((p, i) => i !== resolved.step && p.runtimeStageId === address.runtimeStageId)
+      ? -1 : resolved.step;
+  }
+  const enclosing = local ? path[path.length - 1] : path[axis.length];
+  return resolved.runtimeStageId === enclosing ? resolved.step : -1;
+}
+
 /**
  * A `LensCursor` over `positions` — the axis read under `axisDrillPath` —
  * whose reading is DERIVED from `address` and whose `moveTo` hands the landed
@@ -96,9 +126,9 @@ function sameDrill(a: readonly string[] | undefined, b: readonly string[]): bool
  *
  * ACROSS MOUNTS: a subflow keeps its own log, so a commit index from one
  * drill path names a different stage under another. When the address was
- * read under a different drill path than this axis, only the exact stage
- * lookup applies (stage ids are unique across the whole run); there is no
- * commit fallback, and an address the axis cannot hold reads as no position.
+ * read under a different drill path than this axis, a stop must identify
+ * that exact stage or its recorded enclosing invocation. No local commit
+ * value or nearest-previous offer can stand in for a missing mount.
  */
 export function cursorForAddress(
   positions: readonly CursorPosition[],
@@ -106,11 +136,7 @@ export function cursorForAddress(
   onMove: (next: CursorAddress) => void,
   axisDrillPath: readonly string[] = ROOT,
 ): LensCursor {
-  const step = sameDrill(address.drillPath, axisDrillPath)
-    ? stepForAddress(positions, address)
-    : address.runtimeStageId === ''
-      ? -1
-      : stepForRuntimeStageId(positions, address.runtimeStageId);
+  const step = projectAddress(positions, address, axisDrillPath);
   return lensCursorFrom(positions, step, (n: number) => {
     if (positions.length === 0) return;
     const landed = positions[Math.min(Math.max(Math.trunc(n), 0), positions.length - 1)];

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.99.1] - 2026-12-15
+
+### Fixed
+
+- Keep the selected verifier in sync with the shared timeline when switching between execution and grouped views. A view that omits the enclosing step leaves the cursor unplaced. Returning to the verifier restores the exact decision.
+- Apply the host's current-step colour to the selected verifier and the active theme to its evidence button. Clear an unavailable-step notice when the cursor moves.
+
 ## [0.99.0] - 2026-12-15
 
 ### Added

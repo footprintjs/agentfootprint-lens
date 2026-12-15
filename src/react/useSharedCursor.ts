@@ -92,11 +92,12 @@ export interface SharedCursorOptions {
 export function useSharedCursor(recorder: LensRecorder | undefined, snapshot?: unknown, options?: SharedCursorOptions): SourceAwareSharedCursor {
   // The address is held WITH the recorder it was read on: another recorder
   // means another run, and a stale address on it would be a claim.
+  const owner = useMemo(() => ({ recorder }), [recorder]);
   const [held, setHeld] = useState<{
-    readonly on: LensRecorder | undefined;
+    readonly on: typeof owner;
     readonly target: SharedCursorTarget;
   }>();
-  const target = held !== undefined && held.on === recorder ? held.target : undefined;
+  const target = held !== undefined && held.on === owner ? held.target : undefined;
   const address = target?.kind === 'stage' ? target.address : undefined;
   const subscribe = useCallback((listener: () => void) => recorder?.subscribe(listener) ?? (() => {}), [recorder]);
   const getVersion = useCallback(() => recorder?.getVersion() ?? 0, [recorder]);
@@ -138,15 +139,15 @@ export function useSharedCursor(recorder: LensRecorder | undefined, snapshot?: u
   const moveTo = useCallback(
     (next: CursorAddress): void => {
       intent.current++;
-    setHeld({ on: recorder, target: { kind: 'stage', address: next } });
+      setHeld({ on: owner, target: { kind: 'stage', address: next } });
     },
-    [recorder],
+    [owner],
   );
 
   bindCursorIntent(moveTo, () => {
     const own = ++intent.current;
     return () => intent.current === own;
-  });
+  }, recorder);
 
   const selectSourcePrefix = useCallback((position: unknown): SourcePrefixResolution => {
     intent.current++;
@@ -159,10 +160,10 @@ export function useSharedCursor(recorder: LensRecorder | undefined, snapshot?: u
     }
     const resolved = resolveSourcePrefix(selectedSnapshot, position);
     if (resolved.status === 'available') {
-      setHeld({ on: recorder, target: Object.freeze({ kind: 'source-prefix', position: resolved.position }) });
+      setHeld({ on: owner, target: Object.freeze({ kind: 'source-prefix', position: resolved.position }) });
     }
     return resolved;
-  }, [recorder, currentSnapshot, version]);
+  }, [owner, recorder, currentSnapshot, version]);
 
   const onStepChange = useCallback(
     (_step: number, at: LensCursorAt): void => {
