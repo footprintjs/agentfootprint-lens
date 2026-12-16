@@ -6,7 +6,7 @@ import { buildRuntimeStageId } from 'foottrace';
 import { flowChart, FlowChartExecutor } from 'footprintjs';
 import { projectRecordingSource, readRecordingSourceRoot, readRecordingSubflow } from './index.js';
 import type { RecordingSourceRead, RecordingSourceRoot } from './types.js';
-import { MAX_STAGE_CHAIN, stageTreesAt } from '../recordedContext/ownJson.js';
+import { MAX_STAGE_CHAIN, STAGE_TREE, TIMELINE, stageTreesAt } from '../recordedContext/ownJson.js';
 import { CHILD_TREE, ROOT_TREE } from './fields.js';
 import { chainLength, lastStage, nested, stageChainRecording } from '../../../test/fixtures/stageChain.js';
 
@@ -243,7 +243,11 @@ describe('a sequence of stages is not depth (tree places only)', () => {
   });
 
   it('names exactly two tree places, and a child unit’s own executionTree key is not one', async () => {
-    expect(ROOT_TREE).toEqual(stageTreesAt(['recording', 'snapshot', 'executionTree']));
+    expect(ROOT_TREE).toEqual(new Map([['recording', new Map<string, unknown>([
+      ['events', TIMELINE], ['snapshot', new Map<string, unknown>([
+        ['executionTree', STAGE_TREE], ['commitLog', TIMELINE],
+      ])],
+    ])]]));
     expect(CHILD_TREE).toEqual(stageTreesAt(['treeContext', 'stageContexts']));
     const input = await stageChainRecording(200), d = descriptor(ready(projectRecordingSource(input)));
     input.snapshot.subflowResults[d.mountRuntimeStageId].executionTree = nested(101);

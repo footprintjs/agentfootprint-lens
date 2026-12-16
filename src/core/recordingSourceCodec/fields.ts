@@ -1,5 +1,5 @@
 import { buildRuntimeStageId, isExecutionKey, parseRuntimeStageId } from 'foottrace';
-import { presentationBudget, stageTreesAt, type OwnedPlace } from '../recordedContext/ownJson.js';
+import { presentationBudget, stageTreesAt, STAGE_TREE, TIMELINE, type OwnedPlace } from '../recordedContext/ownJson.js';
 import { ContextPresentationError } from '../recordedContext/types.js';
 import type { RecordedInvocation, RecordingSourceRead } from './types.js';
 
@@ -57,7 +57,15 @@ export function runtime(value: unknown, reason: Reason): string {
  * `recording.snapshot.executionTree` and a child unit's
  * `treeContext.stageContexts`. Only there does `next` add no depth.
  */
-export const ROOT_TREE: OwnedPlace = /* @__PURE__ */ stageTreesAt(['recording', 'snapshot', 'executionTree']);
+export const ROOT_TREE: OwnedPlace = /* @__PURE__ */ new Map<string, OwnedPlace>([
+  ['recording', new Map<string, OwnedPlace>([
+    ['events', TIMELINE],
+    ['snapshot', new Map<string, OwnedPlace>([
+      ['executionTree', STAGE_TREE],
+      ['commitLog', TIMELINE],
+    ])],
+  ])],
+]);
 export const CHILD_TREE: OwnedPlace = /* @__PURE__ */ stageTreesAt(['treeContext', 'stageContexts']);
 export function own<T>(value: unknown, places?: OwnedPlace): T { return presentationBudget().own(value, places) as T; }
 /** Opaque array address key, not a native ID parser and never a toJSON call. */

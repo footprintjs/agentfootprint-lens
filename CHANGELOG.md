@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.99.2] - 2026-12-15
+
+### Fixed
+
+- Open longer lazy recordings with separate, bounded event and commit lists. Repeated immutable history values share space during rendering. The recorded order, original coordinates and per-call evidence are preserved.
+- Continue into a new set of nested steps when the default renderer cache fills. Lens rechecks the visible steps and requested path through the host before switching. A denied or cancelled read keeps the old view available. An explicit host cache limit still refuses overflow.
+
 ## [0.99.1] - 2026-12-15
 
 ### Fixed

@@ -53,9 +53,12 @@ arrive. Returned JSON is detached and frozen, with no mutable input aliases.
 
 Bounds are independent: at most 4,096 invocation descriptors, 128 path components,
 8,192 total path characters and 4,096 characters per source name. Metadata walks
-spend at most 200,000 items. Copied root/manifest or one selected unit uses the
-existing JSON owner's 200,000-node, 64 MiB string/key and depth-100 budget. These
-are refusal limits, not silent truncation or a claim to accept 200,000 table rows.
+spend at most 200,000 items. The root allows 200,000 ordinary JSON nodes,
+200,000 for the event list and 200,000 for the snapshot commit list, with
+a combined maximum of 400,000 nodes. Only arrays at those exact root paths
+receive a separate allowance. Each selected child retains its 200,000-node
+limit. Every read shares one 64 MiB string and key allowance and the same
+depth checks across its sections. Crossing a limit refuses the entire read.
 The viewer's separate 64 concurrent child cache does not cap manifest length.
 
 A sequence of stages is not depth. The execution tree nests one JSON level per

@@ -1,3 +1,5 @@
+import { drillWindow } from './drillWindow.js';
+import { shareHistory, shareInvocation } from './shareHistory.js';
 import { bindVerifiedPayloads, hasExactPayloadOwner } from './verifiedPayloads.js';
 import * as native from 'footprint-explainable-ui';
 import type { RecordingSource, RecordingSourceOptions, SubflowLoadState } from 'footprint-explainable-ui';
@@ -19,7 +21,7 @@ export interface LensRecordingSourceOptions {
   /**
    * The host's child read. A reply may carry `payloads` (the invocation's
    * boundary payloads, when the recording stores them with it); Lens admits
-   * and keeps them, and hands the rest of the reply to the renderer unchanged.
+   * and keeps them, and passes an owned, value-preserving copy to the renderer.
    * Lens also calls it to read only those payloads (`loadPayloads`); that read
    * keeps the payloads and drops the result, and never enters the renderer's
    * set of loaded children.
@@ -65,36 +67,23 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
     changed: () => publish(),
     verifiesOwner: (request, reply) => hasExactPayloadOwner(base, request, reply),
   });
-  // An explicit drill's payloads wait until the renderer admits that child,
-  // and are kept only from the requested invocation's own reply.
-  const drilled = new Map<string, { readonly payloads: ReturnType<typeof splitReply>['payloads']; readonly verified: boolean }>();
-  const admitReply = (selected: RecordedInvocation, reply: unknown): unknown => {
-    const split = splitReply(reply);
-    if (replyBelongsTo(reply, selected)) drilled.set(selected.mountRuntimeStageId, { payloads: split.payloads, verified: hasExactPayloadOwner(base, selected, reply) });
-    else drilled.delete(selected.mountRuntimeStageId);
-    return split.forward;
-  };
-  let batching = false;
-  /** Keep each drilled child's payloads once the renderer admitted it; drop them if it refused. */
-  const settleDrills = (states: ReadonlyMap<string, SubflowLoadState>) => {
-    if (!drilled.size) return;
-    const status = new Map([...states.values()].map(state => [state.request.mountRuntimeStageId, state.status]));
-    batching = true;
-    try {
-      for (const [id, held] of [...drilled]) {
-        const now = status.get(id);
-        if (now === 'ready') { drilled.delete(id); payloads.put(id, held.payloads, held.verified); }
-        else if (now !== 'loading' && now !== 'preparing') drilled.delete(id);
-      }
-    } finally { batching = false; }
-  };
+  const history = shareHistory(base.commitLog, base.sharedState);
   const readNarrative = native.narrativeFromSnapshot;
-  let source: RecordingSource;
-  try {
-    source = native.createRecordingSource({
+  const createWindow = () => {
+    // An explicit drill's payloads wait until the renderer admits that child,
+    // and are kept only from the requested invocation's own reply.
+    const drilled = new Map<string, { readonly payloads: ReturnType<typeof splitReply>['payloads']; readonly verified: boolean }>();
+    const admitReply = (selected: RecordedInvocation, reply: unknown): unknown => {
+      const split = splitReply(reply);
+      const forward = shareInvocation(split.forward);
+      if (replyBelongsTo(forward, selected)) drilled.set(selected.mountRuntimeStageId, { payloads: split.payloads, verified: hasExactPayloadOwner(base, selected, reply) });
+      else drilled.delete(selected.mountRuntimeStageId);
+      return forward;
+    };
+    const source = native.createRecordingSource({
       snapshot: {
-        runId: base.runId, executionTree: base.executionTree, commitLog: base.commitLog,
-        sharedState: base.sharedState,
+        runId: base.runId, executionTree: base.executionTree,
+        ...history,
         ...(typeof readNarrative !== 'function' && { recorders: base.recorders }),
       },
       graph,
@@ -114,10 +103,32 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
       ...(options.prepareSubflow !== undefined && { prepareSubflow: options.prepareSubflow }),
       ...(options.maxCachedSubflows !== undefined && { maxCachedSubflows: options.maxCachedSubflows }),
     });
+    return { source, drilled, dispose() { source.dispose(); drilled.clear(); } };
+  };
+  let active: ReturnType<typeof createWindow>;
+  try {
+    active = createWindow();
   } catch {
     observed.recorder.detach();
     throw new Error('The recording cannot be opened as a lazy source.');
   }
+  let source: RecordingSource = active.source;
+  let offset = 0;
+  let batching = false;
+  /** Keep each drilled child's payloads once the renderer admitted it; drop them if it refused. */
+  const settleDrills = (states: ReadonlyMap<string, SubflowLoadState>) => {
+    const { drilled } = active;
+    if (!drilled.size) return;
+    const status = new Map([...states.values()].map(state => [state.request.mountRuntimeStageId, state.status]));
+    batching = true;
+    try {
+      for (const [id, held] of [...drilled]) {
+        const now = status.get(id);
+        if (now === 'ready') { drilled.delete(id); payloads.put(id, held.payloads, held.verified); }
+        else if (now !== 'loading' && now !== 'preparing') drilled.delete(id);
+      }
+    } finally { batching = false; }
+  };
   let loaderSnapshot = source.getSnapshot().snapshot;
   currentSnapshot = overlayChildren(loaderSnapshot);
   const byPath = new Map(root.invocations.map(value => [source.getKey(value.invocationPath), value]));
@@ -132,7 +143,7 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
   );
   const compose = (): LensRecordingSourceSnapshot => {
     const next = source.getSnapshot(), held = payloads.view();
-    return Object.freeze({ revision: next.revision, recording, invocations: root.invocations, loads: readLoads(next.scopes),
+    return Object.freeze({ revision: offset + next.revision, recording, invocations: root.invocations, loads: readLoads(next.scopes),
       subflowPayloads: held.ready, payloadReads: held.reads });
   };
   let snapshot: LensRecordingSourceSnapshot = compose();
@@ -141,7 +152,7 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
     if (disposed || batching) return;
     snapshot = compose(); notify();
   }
-  const off = source.subscribe(() => {
+  const refresh = () => {
     if (disposed) return;
     const next = source.getSnapshot();
     const changed = next.snapshot !== loaderSnapshot;
@@ -155,6 +166,26 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
     snapshot = compose();
     if (changed) observed.recorder.refreshReplaySnapshot();
     notify();
+  };
+  let off = source.subscribe(refresh);
+  const windows = drillWindow({
+    automatic: options.maxCachedSubflows === undefined,
+    current: () => active,
+    create: createWindow,
+    path: request => request.invocationPath.map((_, index) => {
+      const ancestor = byPath.get(source.getKey(request.invocationPath.slice(0, index + 1)));
+      if (!ancestor) throw new Error('The recorded invocation is unavailable.');
+      return ancestor;
+    }),
+    replace(next) {
+      off();
+      active.dispose();
+      active = next;
+      source = active.source;
+      offset = snapshot.revision + 1;
+      off = source.subscribe(refresh);
+      refresh();
+    },
   });
   const readModelInput = options.readModelInput;
   const controller: LensRecordingSource = {
@@ -178,13 +209,7 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
           || field('subflowId') !== selected.subflowId
           || (field('runId') !== undefined && field('runId') !== selected.runId)) throw new Error();
       } catch { throw new Error('The recorded invocation is unavailable.'); }
-      // Native child admission needs its recorded ancestors. Each prefix is
-      // itself a complete manifest unit; source leases deduplicate shared work.
-      for (let depth = 1; depth <= selected.invocationPath.length; depth++) {
-        const ancestor = byPath.get(source.getKey(selected.invocationPath.slice(0, depth)));
-        if (ancestor === undefined) throw new Error('The recorded invocation is unavailable.');
-        await source.load(ancestor, interest);
-      }
+      await windows.load(controller, selected, interest?.signal);
     },
     loadPayloads(request, interest) {
       if (disposed) return Promise.resolve();
@@ -291,7 +316,7 @@ export function createLensRecordingSource(options: LensRecordingSourceOptions): 
     getGraph: path => source.getGraph(path),
     dispose() {
       if (disposed) return;
-      disposed = true; off(); source.dispose(); observed.recorder.detach(); listeners.clear(); axes.clear(); overlays.clear(); payloads.dispose(); drilled.clear();
+      disposed = true; off(); windows.dispose(); active.dispose(); observed.recorder.detach(); listeners.clear(); axes.clear(); overlays.clear(); payloads.dispose();
     },
   };
   bindVerifiedPayloads(controller, async (request, signal) => {
