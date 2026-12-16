@@ -1,3 +1,4 @@
+import { holdDrills } from './drillWindow.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RecordedInvocation } from '../../core/recordingSourceCodec/index.js';
 import type { LensRecordingSource } from './types.js';
@@ -40,6 +41,7 @@ export function useLensSource(source: LensRecordingSource | undefined, drillPath
   const currentRequest = invocations.find(value => samePath(value.invocationPath, invocationPath));
   const currentReady = snapshot?.loads.some(value => value.status === 'ready' && samePath(value.request.invocationPath, invocationPath));
   const heldRequest = shared?.address?.drillPath === undefined ? undefined : invocations.find(value => samePath(value.invocationPath, shared.address!.drillPath!));
+  useEffect(() => holdDrills(source, currentRequest, heldRequest), [source, currentRequest, heldRequest]);
   const open = source !== undefined && chooser?.on === source;
   const candidates = useMemo(() => direct.filter(value => (chooser?.on !== source || chooser?.node === undefined || value.subflowId === chooser.node)
     && `${value.subflowId} ${value.mountRuntimeStageId}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())), [direct, chooser, source, query]);

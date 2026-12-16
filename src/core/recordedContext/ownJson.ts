@@ -10,13 +10,15 @@ export const MAX_STAGE_CHAIN = 1_000;
 
 /** Leaf of an owned place: the value there is an execution tree (one stage node). */
 export const STAGE_TREE = 'stage-tree' as const;
+/** A root event or commit list with a separate section budget. */
+export const TIMELINE = 'timeline' as const;
 /**
  * Exact schema paths, from the owned value's root, that the owner reads as an
- * execution tree. A trie of own keys (a Map, so no inherited name can match);
+ * execution tree or a timeline. A trie of own keys (a Map, so no inherited name can match);
  * a key that is not on it leaves the trie for good. A key named `next` is
  * never a tree by its name alone.
  */
-export type OwnedPlace = typeof STAGE_TREE | ReadonlyMap<string, OwnedPlace>;
+export type OwnedPlace = typeof STAGE_TREE | typeof TIMELINE | ReadonlyMap<string, OwnedPlace>;
 
 /** The trie for paths that each end at an execution tree. */
 export function stageTreesAt(...paths: readonly (readonly string[])[]): OwnedPlace {
@@ -39,7 +41,13 @@ export function stageTreesAt(...paths: readonly (readonly string[])[]): OwnedPla
 
 /** One budget shared by every value, not reset for each reference. */
 export function presentationBudget(): { own(value: unknown, places?: OwnedPlace): unknown } {
-  let nodes = 200_000;
+  const sectionLimit = 200_000;
+  let nodes = sectionLimit;
+  let total = 2 * sectionLimit;
+  const spend = (depth: number) => {
+    if (--nodes < 0 || --total < 0 || depth > MAX_DEPTH)
+      throw new ContextPresentationError('presentation-limit');
+  };
   let bytes = 64 * 1024 * 1024;
   const active = new Set<object>();
   const text = (value: string): string => {
@@ -50,7 +58,7 @@ export function presentationBudget(): { own(value: unknown, places?: OwnedPlace)
   };
   /** The checks every owned container passes, in today's order; returns its own keys. */
   const container = (value: object, depth: number): readonly (string | symbol)[] => {
-    if (--nodes < 0 || depth > MAX_DEPTH) throw new ContextPresentationError('presentation-limit');
+    spend(depth);
     if (active.has(value)) throw new ContextPresentationError('invalid-context');
     const array = Array.isArray(value);
     const prototype = Object.getPrototypeOf(value);
@@ -59,7 +67,7 @@ export function presentationBudget(): { own(value: unknown, places?: OwnedPlace)
     active.add(value);
     const keys = Reflect.ownKeys(value);
     if (array && keys.length !== value.length + 1) throw new ContextPresentationError('invalid-context');
-    if (keys.length > nodes + 1) throw new ContextPresentationError('presentation-limit');
+    if (keys.length > Math.min(nodes, total) + 1) throw new ContextPresentationError('presentation-limit');
     return keys;
   };
   /** One own key's data value, admitted the way every key is. */
@@ -74,9 +82,17 @@ export function presentationBudget(): { own(value: unknown, places?: OwnedPlace)
     return descriptor.value;
   };
   const visit = (value: unknown, depth: number, place?: OwnedPlace): unknown => {
+    // Only the two exact root timelines receive separate node budgets. The
+    // same walk still owns all bytes, nesting, active references and total work.
+    if (place === TIMELINE && Array.isArray(value)) {
+      const remaining = nodes;
+      nodes = sectionLimit;
+      try { return visit(value, depth); }
+      finally { nodes = remaining; }
+    }
     if (place === STAGE_TREE && isRecord(value)) return stageTree(value, depth);
     if (typeof value !== 'object' || value === null) {
-      if (--nodes < 0 || depth > MAX_DEPTH) throw new ContextPresentationError('presentation-limit');
+      spend(depth);
       if (typeof value === 'string') return text(value);
       if (value === null || typeof value === 'boolean') return value;
       if (typeof value === 'number' && Number.isFinite(value)) return value;

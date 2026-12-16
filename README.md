@@ -29,7 +29,7 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 ## 30-second quick start
 
 ```bash
-npm install agentfootprint@^21.4.1 agentfootprint-lens@0.99.1 footprintjs@^15.0.0 \
+npm install agentfootprint@^21.4.1 agentfootprint-lens@0.99.2 footprintjs@^15.0.0 \
   foottrace@^3.4.0 footprint-explainable-ui@^4.0.0 @xyflow/react@^12
 npm ls foottrace --all
 ```
@@ -90,7 +90,7 @@ Share one `useSharedCursor(recorder)` across views to keep the exact decision
 selected when switching to the execution timeline and back.
 
 Use the normal Lens view if `turn.verification` is absent. Older recordings
-and runs without these stages still work. See the [React replay example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.99.1/src/react/honesty/README.md#inspect-native-verifier-decisions).
+and runs without these stages still work. See the [React replay example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.99.2/src/react/honesty/README.md#inspect-native-verifier-decisions).
 
 ### Reading AgentFootprint 15 evidence
 
@@ -2371,6 +2371,10 @@ The optional `agentfootprint-lens/recording` server codec and
 `agentfootprint-lens/recording/react` client source load exact recorded child
 invocations on demand through the renderer's native RecordingSource API. Lens
 keeps one observed recorder/runner and the host's existing shared cursor.
+A long recording can cross the default 64-child window. Lens reopens
+the visible paths and the next step through the host before switching.
+A failed read keeps the previous view. Set `maxCachedSubflows` explicitly
+to keep a fixed limit that refuses new children when full.
 Renderer 1.0.1 or newer is required only for this optional feature; existing
 recorder/runner integrations retain their supported peer range. See the
 [loading and ownership contract](https://github.com/footprintjs/agentfootprint-lens/blob/main/src/recording/README.md).

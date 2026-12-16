@@ -188,6 +188,29 @@ describe('creator-owned lazy recording source', () => {
     } finally { off(); source.dispose(); }
   });
 
+  it('preserves the native graph and narrative when a host returns both with a child', async () => {
+    const { full, root } = input();
+    const request = root.invocations.find(entry => entry.invocationPath.length === 1)!;
+    const graph = { nodes: [], edges: [] };
+    const narrativeEntries = [{ text: 'Recorded', type: 'stage', depth: 0 }];
+    const source = createLensRecordingSource({ root, loadSubflow: item => ({ ...child(full, item), graph, narrativeEntries }) });
+    try {
+      await source.load(request);
+      expect(source.getGraph(request.invocationPath)).toBeDefined();
+      expect(source.getSnapshot().loads[0]?.status).toBe('ready');
+    } finally { source.dispose(); }
+  });
+
+  it('leaves the native renderer in charge of graph and narrative validation', async () => {
+    const { full, root } = input();
+    const request = root.invocations.find(entry => entry.invocationPath.length === 1)!;
+    for (const extra of [{ graph: { nodes: [null], edges: [] } }, { narrativeEntries: [{ depth: 'unknown' }] }]) {
+      const source = createLensRecordingSource({ root, loadSubflow: item => ({ ...child(full, item), ...extra }) });
+      try { await expect(source.load(request)).rejects.toThrow(); }
+      finally { source.dispose(); }
+    }
+  });
+
   it('rejects accessor metadata without running it or contacting the host', async () => {
     const {root} = input(), request = root.invocations[0]!;
     const loadSubflow = vi.fn(), getter = vi.fn(() => request.runId);

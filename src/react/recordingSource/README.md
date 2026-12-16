@@ -17,9 +17,17 @@ that address. Exact recorded invocation choices disambiguate repeated mounts.
 
 A child reply may carry `payloads` (the invocation's sub-flow entry and exit
 payloads, when the recording stores them with it). The controller takes that
-member out, admits it with the codec, and hands the renderer the rest of the
-reply unchanged; a reply without it (or with `payloads: undefined`) is
-forwarded untouched.
+member out and admits it separately. Equal, immutable history values can
+share storage within a single renderer read. The original order, coordinates,
+child graph and narrative remain available. Nothing is shared between reads.
+
+By default, opening a path past the 64-child limit prepares a second window
+from the same checked descriptor. The host reauthorizes every required child
+on the previous path, visible Lens paths and new path. Lens switches only
+after admission succeeds. Other paths are loaded again on demand. Failed or
+cancelled navigation keeps the original window. If the retained and requested
+paths cannot fit together, loading fails explicitly. A host that specifies
+`maxCachedSubflows` keeps the original fixed limit and refusal behavior.
 
 Views read payloads apart from the renderer: `loadPayloads` calls the host's
 `loadSubflow` directly and keeps only the admitted payloads in this package's
