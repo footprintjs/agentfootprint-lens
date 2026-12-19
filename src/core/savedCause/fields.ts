@@ -40,7 +40,7 @@ function edge(value: unknown) {
   const kind = field(value, 'kind');
   const attribution = text(field(value, 'attribution'), 64);
   check(kind === 'control' ? attribution === 'recorded-control' :
-    kind === 'data' && ['stage', 'recorded-write', 'recorded-read', 'per-write'].includes(attribution));
+    kind === 'data' && ['stage', 'recorded-write', 'recorded-read', 'recorded-derivation', 'per-write'].includes(attribution));
   return {
     from: text(field(value, 'from')),
     to: text(field(value, 'to')),

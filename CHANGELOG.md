@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Saved cause views now accept recorded computations on data links and retain the associated evidence references. Control links and unknown attribution values still require their existing checks.
+
 ## [0.99.2] - 2026-12-15
 
 ### Fixed
