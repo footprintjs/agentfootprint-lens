@@ -30,4 +30,5 @@ const records = {
 const file = new URL('./tool-output.json', import.meta.url);
 const json = JSON.stringify(records, null, 2) + '\n';
 if (process.argv.includes('--check')) assert.equal(readFileSync(file, 'utf8'), json);
+else if (process.argv.includes('--print')) process.stdout.write(json);
 else writeFileSync(file, json);

@@ -14,3 +14,9 @@ returned discovery with the latest writer of `llmLatestContent` as a host
 target, then asked `root_cause` for that exact node with `includeBackward`.
 The query returned seven recorded links and incomplete evidence.
 The sample contains record addresses and evidence references only.
+
+The separate candidate job runs `node test/saved-cause/check-reader.mjs`
+with the newer producer. It reads the generator's JSON from standard output
+and checks all seven replies. Only the three known `candidateEvidence`
+arrays may differ. The ordinary source check still compares every byte
+of the original fixture. Neither check rewrites the fixture.
