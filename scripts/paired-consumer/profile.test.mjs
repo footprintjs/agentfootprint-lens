@@ -13,7 +13,7 @@ test('the release consumer uses the actual Lens pack beside one exact runtime', 
     ['21.4.0', '14.11.0', '3.4.0'],
     ['21.4.1', '15.0.0', '3.4.0'],
     ['21.12.0', '15.0.0', '3.4.0'],
-    ['22.0.0-rc.0', '15.0.0', '3.4.0'],
+    ['22.0.0-rc.1', '15.0.0', '3.4.0'],
     ['22.0.0', '15.0.0', '3.4.0'],
     ['22.1.0', '15.0.0', '3.4.0'],
   ]) {
@@ -37,6 +37,6 @@ test('the release consumer uses the actual Lens pack beside one exact runtime', 
 test('rejects private projections, unreviewed prereleases and unpinned runtimes', () => {
   assert.throws(() => profile({ ...source, private: true }, '21.0.0'));
   for (const version of ['21', '^21.0.0', '21.0.0-rc.0', '20.24.0', '^22.0.0', 'latest',
-    '22.0.0-rc.1', '22.0.0-rc.00', '22.0.0-rc.0+other', '22.00.1', '22.1.0-beta.0', '23.0.0'])
+    '22.0.0-rc.0', '22.0.0-rc.2', '22.0.0-rc.01', '22.0.0-rc.1+other', '22.00.1', '22.1.0-beta.0', '23.0.0'])
     assert.throws(() => profile(source, version));
 });

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Qualify AgentFootprint 22 with the exact 22.0.0-rc.0 registry package. Keep the 21.4.1 source lock and test 21.12.0 separately.
+- Qualify AgentFootprint 22 with the exact 22.0.0-rc.1 registry package. Keep the 21.4.1 source lock and test 21.12.0 separately.
 - Read the user view's final answer from the selected turn. Withhold provider drafts, refusals and later answers during replay.
 
 ### Added

@@ -7,7 +7,7 @@ export function profile(source, agent) {
   assert.equal(source.name, 'agentfootprint-lens');
   assert.match(source.version, /^0\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
   assert.ok(!source.private);
-  if (agent !== '22.0.0-rc.0') assert.match(agent, /^(?:21|22)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
+  if (agent !== '22.0.0-rc.1') assert.match(agent, /^(?:21|22)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
   // The reader floor rose at 21.4.0, before the engine peer widened in 21.4.1.
   // Agent 22 keeps both newer pins even when its minor resets to zero.
   const [major, minor, patch] = agent.split('-')[0].split('.').map(Number);
