@@ -127,6 +127,14 @@ describe('<Lens> analyst view', () => {
 });
 
 describe('<Lens> user view', () => {
+  it('does not expose the final turn while replaying an earlier stop', async () => {
+    const { recorder, runner } = await runAgent();
+    const { container, rerender } = render(<Lens recorder={recorder} runner={runner} view="user" step={0} />);
+    expect(container.textContent).not.toMatch(/final answer: ship it/);
+    rerender(<Lens recorder={recorder} runner={runner} view="user" step={Number.MAX_SAFE_INTEGER} />);
+    expect(container.textContent).toMatch(/final answer: ship it/);
+  });
+
   it('surfaces the final LLM content', async () => {
     const { recorder } = await runAgent();
     const { container } = render(<Lens recorder={recorder} view="user" />);

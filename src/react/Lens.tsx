@@ -23,7 +23,8 @@ import {
 } from "agentfootprint";
 import type { AnswerAccount, AnswerAccountShownLeaf } from "agentfootprint/observe";
 import type { LensRecorder } from "../core/LensRecorder.js";
-import type { EventLogEntry, RunTreeNode } from "../core/types.js";
+import type { EventLogEntry } from "../core/types.js";
+import { userAnswer } from "../core/selectors/userAnswer.js";
 import type { Humanizer } from "../core/humanizer.js";
 import { makeTeachingHumanizer } from "../core/humanizer.js";
 import { structureGraphFromRunner } from "../core/collapser/structureGraphFromRunner.js";
@@ -637,7 +638,6 @@ const StageLens: React.FC<LensProps> = ({
   // Subscribe to the recorder so React re-renders on EVERY event
   // (progressive). No 100ms poll, no setInterval in the consumer.
   useLensRecorder(recorder);
-  const tree = recorder.selectRunTree();
   const log = recorder.selectEventLog();
 
   // Tool-choice margins (RFC-002 C7) — async lazy-scoring read keyed on
@@ -1001,7 +1001,11 @@ const StageLens: React.FC<LensProps> = ({
         legend={legend} picked={pickedTags} onPick={setPickedTags} />}
     </UnplacedCursor>,
   );
-  if (view === "user") return inTheme(<UserView tree={tree} summary={summary} />);
+  if (view === "user") {
+    const through = drillPath.length === 0 && focusStep === maxStep
+      ? log[log.length - 1]?.seq : commentarySeqs[focusStep];
+    return inTheme(<UserView answer={userAnswer(log, through ?? -1)} summary={summary} />);
+  }
   if (view === "analyst")
     return inTheme(
       <AnalystView
@@ -3045,12 +3049,9 @@ const LiveStreamLine: React.FC<{ line: string }> = ({ line }) => (
 // ─── User view ────────────────────────────────────────────
 
 const UserView: React.FC<{
-  tree: RunTreeNode;
+  answer: string | undefined;
   summary: ReturnType<LensRecorder["selectSummary"]>;
-}> = ({ tree, summary }) => {
-  // Find the last LLM-call leaf's content — the agent's final response
-  // from a user-facing angle.
-  const finalContent = extractFinalContent(tree);
+}> = ({ answer, summary }) => {
   return (
     <div
       style={{
@@ -3081,24 +3082,11 @@ const UserView: React.FC<{
           border: `1px solid ${T.border}`,
         }}
       >
-        {finalContent ?? "Run in progress…"}
+        {answer ?? "No final answer available."}
       </div>
     </div>
   );
 };
-
-/** Walk the tree looking for the LAST llm-call's `content`. */
-function extractFinalContent(node: RunTreeNode): string | undefined {
-  let last: string | undefined;
-  const walk = (n: RunTreeNode): void => {
-    if (n.kind === "llm-call" && n.details?.kind === "llm-call") {
-      last = n.details.llm.content;
-    }
-    for (const c of n.children) walk(c);
-  };
-  walk(node);
-  return last;
-}
 
 // ─── Shared card shell ────────────────────────────────────────
 

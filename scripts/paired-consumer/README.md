@@ -16,4 +16,8 @@ Use a clean source checkout. Keep the committed lock intact and build the releas
 4. Supply a JSON object at `RECEIPTS` keyed by the names of the agent, renderer, engine, reader and Lens packages. Each value is the SHA-512 integrity string measured from the trusted archive independently of the consumer lock. Run `node "$LENS/scripts/paired-consumer/check-stage.mjs" "$AGENT" "$RECEIPTS" > expected-cohort.json`. The check compares exact pins, lockfile archive identities, installed versions and the complete unmodified Lens manifest. It cannot authenticate the supplied evidence.
 5. Copy `scripts/check-packed-peers.mjs` and `scripts/check-native-recording.mjs` from Lens to this consumer and execute each there with Node. Check the one shared reader, both module formats and replay. Keep the measured lock, package digests and results together for that run.
 
-Repeat for 21.4.0 and 21.4.1. The first uses FootPrintJS 14.11.0 with Foottrace 3.4.0. The second uses FootPrintJS 15.0.0 with the same reader. A compatible peer declaration alone gives no runtime qualification. The paired prerelease check has its own immutable [record](https://github.com/footprintjs/agentfootprint-lens/pull/115).
+Repeat for 21.4.0, 21.4.1, 21.12.0 and 22.0.0. The 21.4.0 profile uses
+FootPrintJS 14.11.0 with Foottrace 3.4.0. The other three use FootPrintJS
+15.0.0 with the same reader. The AgentFootprint 22 jobs check the published
+22.0.0 archive on Node 22 and 24. Match the workflow commit and package
+integrity to the reviewed source and release receipts before using the results.

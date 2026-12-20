@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.100.0-beta.0] - 2026-12-20
+
+### Changed
+
+- Keep the optional `agentfootprint-lens/triage` entry on the beta channel. Its host palette, fonts and evidence colors are unchanged from 0.99.0-beta.1.
+- Use the Triage entry with AgentFootprint 22. The package retains support for AgentFootprint 15 through 21.
+- Read the user view's final answer from the selected turn. Withhold provider drafts, refusals and later answers during replay.
+
 ### Added
 
 - Saved cause views now accept recorded computations on data links and retain the associated evidence references. Control links and unknown attribution values still require their existing checks.

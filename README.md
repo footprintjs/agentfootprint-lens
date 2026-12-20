@@ -29,8 +29,8 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 ## 30-second quick start
 
 ```bash
-npm install agentfootprint@^21.4.1 agentfootprint-lens@0.99.2 footprintjs@^15.0.0 \
-  foottrace@^3.4.0 footprint-explainable-ui@^4.0.0 @xyflow/react@^12
+npm install --save-exact agentfootprint@22.0.0 agentfootprint-lens@0.100.0-beta.0 footprintjs@15.0.0 \
+  foottrace@3.4.0 footprint-explainable-ui@4.0.0 @xyflow/react@^12
 npm ls foottrace --all
 ```
 
@@ -41,12 +41,14 @@ and renderer resolve one shared copy of Foottrace.
 
 | AgentFootprint | FootPrintJS | Foottrace |
 | --- | --- | --- |
+| 22.0.0 | 15.0.0 | 3.4.0 |
 | 21.4.1 or later in 21.x | 15.x or 14.11+ in 14.x | 3.4+ in 3.x |
 | 21.4.0 | 14.11+ in 14.x | 3.4+ in 3.x |
 | 21.0 through 21.3 | 14.11+ in 14.x | 3.3.1+ in 3.x |
 
 For existing integrations on AgentFootprint 15 through 20, retain a compatible
 FootPrintJS 14, Foottrace 2.3.2 or newer in major 2 and the matching renderer.
+The quick start pins this Triage beta. Its npm tag is `beta`.
 The development lock selects AgentFootprint 21.4.1, FootPrintJS 15.0.0,
 Foottrace 3.4.0 and Explainable UI 4.0.0. Node.js 22 or newer
 and React 18 or 19 remain required. Older saved recordings retain their
@@ -54,8 +56,9 @@ existing readers, fixtures and goldens. For recorded Context types and array
 lengths, use AgentFootprint 16.0.1 or a newer supported release.
 
 The compatibility workflow runs the full Lens test suite with AgentFootprint
-15.0.0, 16.0.1, 18.0.0, 19.0.0 and 20.0.0, and verifies a strict install of the packed
-package with each. AgentFootprint 20 requires FootPrint 14.3.0 or later in major 14. A recording that AgentFootprint 19 saved in parts (index format 2,
+15.0.0, 16.0.1, 18.0.0, 19.0.0, 20.0.0, 21.4.1 and 21.12.0. A separate
+Node 22 and 24 matrix tests the published AgentFootprint 22.0.0 archive. Each combination
+checks a strict install of the packed package. AgentFootprint 20 requires FootPrint 14.3.0 or later in major 14. A recording that AgentFootprint 19 saved in parts (index format 2,
 sub-flow payloads with their invocations) is read by the lazy source: pass the
 reader's `readInvocation` reply through as the child reply, `payloads`
 included. The fixture `test/recording/fixtures/saved-turn-19.json.gz` is one
@@ -80,7 +83,65 @@ pointers; they derive no new verdict. New attempt summaries use `answered` and
 `effect`. Historical narrative text, including `succeeded`, remains recorded
 data and is not rewritten by Lens.
 
-### Inspect a recorded verifier decision
+## Triage View
+
+The beta keeps the `/triage` entry and host palette from 0.99.0-beta.1. Import the optional React entry for an investigation that changes as tool results arrive. It includes scoped styles and does not fetch data.
+
+```tsx
+import { TriageView, type DiagramUpdate } from 'agentfootprint-lens/triage';
+
+const topology = {
+  id: 'shop',
+  groups: [{ id: 'web', label: 'Web' }, { id: 'data', label: 'Data' }],
+  nodes: [
+    { id: 'orders', label: 'Orders', group: 'web' },
+    { id: 'db', label: 'Database', group: 'data', icon: 'database' },
+  ],
+  edges: [{ from: 'orders', to: 'db' }],
+};
+
+const call = { scope: 'checkout-217', toolCallId: 'lookup-1' };
+const events: DiagramUpdate[] = [
+  { ...call, phase: 'start', nodeIds: ['orders', 'db'] },
+  { ...call, phase: 'end', nodes: [
+    { nodeId: 'orders', status: 'mapped', label: 'Found' },
+    { nodeId: 'db', status: 'measured', value: 42, unit: 'ms', source: 'Query log' },
+  ], edges: [{ from: 'orders', to: 'db' }] },
+];
+
+export function Investigation({ received = 1 }) {
+  return <TriageView title="Order lookup" topology={topology}
+    scope={call.scope} events={events.slice(0, received)} theme="dark" />;
+}
+```
+
+Render with `received` set to 0, 1 and 2 to see unchecked, checking and completed states. For live updates, append each authorized event to an immutable list. For longer streams, initialize `createDiagram(topology, scope)`, fold each event with `updateDiagram(state, event)` and render `<TriageDiagram state={state} title="Order lookup" />`. Optional `replay` steps carry a label, note and state for one investigation. The current state supplies the final frame. Select a layer to inspect its reading.
+
+- Provide 1–32 distinct nodes. Connections in the design start unverified. Confirm an edge only when a result establishes the relationship. A missing measurement can still have a verified mapping.
+- Authorize observations in the host. Give each investigation a unique scope and each call a unique ID. Start a new scope and discard old events when access, time window or design changes. Each completion covers exactly the nodes in its start. Overlapping calls supersede older batches.
+- Provide optional `renderIcon`, `layerInfo` and `renderNext` for domain details. Team bands and links follow the topology. Cycles, wide branches and links spanning intermediate layers use an explicit connection list.
+
+### Match the host application
+
+Both components accept an optional `appearance` object. Pass trusted app colors or CSS variables with the matching mode. A partial palette keeps the other defaults. Changing the palette preserves the current selection and replay position.
+
+```tsx
+import type { TriageAppearance } from 'agentfootprint-lens/triage';
+
+const appearance: TriageAppearance = {
+  bgPrimary: 'var(--app-bg)', bgSecondary: 'var(--panel-bg)',
+  bgTertiary: 'var(--control-bg)', bgElevated: 'var(--summary-bg)',
+  textPrimary: 'var(--text)', textSecondary: 'var(--secondary-text)',
+  border: 'var(--border)', primary: 'var(--accent)',
+  fontSans: 'system-ui, sans-serif', fontMono: 'ui-monospace, monospace',
+};
+// Pass appearance={appearance} with theme={mode} on TriageView
+// or with mode={mode} on TriageDiagram.
+```
+
+Choose readable text and accent colors on every supplied surface. Lens keeps its own light and dark evidence colors for checks, measurements, mappings and missing data, plus the verified and unverified links. Omit `appearance` for the original palette.
+
+## Inspect a recorded verifier decision
 
 When a recording includes native STAND verifier stages, pass the turn from
 `projectHonestyTurn` as the `verification` prop on `Lens`. Select a check to
@@ -90,7 +151,7 @@ Share one `useSharedCursor(recorder)` across views to keep the exact decision
 selected when switching to the execution timeline and back.
 
 Use the normal Lens view if `turn.verification` is absent. Older recordings
-and runs without these stages still work. See the [React replay example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.99.2/src/react/honesty/README.md#inspect-native-verifier-decisions).
+and runs without these stages still work. See the [React replay example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.100.0-beta.0/src/react/honesty/README.md#inspect-native-verifier-decisions).
 
 ### Reading AgentFootprint 15 evidence
 
@@ -242,7 +303,10 @@ The default view (`view="engineer"`) is one screen:
 | **Events** (bottom) | the raw typed event stream |
 
 Two other audiences are one prop away: `view="analyst"` (summary + humanized
-commentary) and `view="user"` (status line + final answer).
+commentary) and `view="user"` (status line + recorded final answer).
+The user view reads the current top-level turn at the selected stop. Until
+the matching turn ends, it shows no draft. Refusals and unreadable responses
+leave the answer unavailable. Recorded text alone cannot confirm delivery.
 
 Lens watches agentfootprint's typed event stream — `agentfootprint.agent.*`,
 `agentfootprint.stream.*` (`llm_start` / `token` / `tool_start` / …),
