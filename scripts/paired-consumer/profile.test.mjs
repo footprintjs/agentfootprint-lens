@@ -5,13 +5,17 @@ import { profile } from './profile.mjs';
 
 const source = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url)));
 
-test('the release consumer uses the actual Lens pack beside one exact stable runtime', () => {
+test('the release consumer uses the actual Lens pack beside one exact runtime', () => {
   for (const [version, footprintjs, foottrace] of [
     ['21.0.0', '14.11.0', '3.3.1'],
     ['21.1.0', '14.11.0', '3.3.1'],
     ['21.3.0', '14.11.0', '3.3.1'],
     ['21.4.0', '14.11.0', '3.4.0'],
     ['21.4.1', '15.0.0', '3.4.0'],
+    ['21.12.0', '15.0.0', '3.4.0'],
+    ['22.0.0-rc.0', '15.0.0', '3.4.0'],
+    ['22.0.0', '15.0.0', '3.4.0'],
+    ['22.1.0', '15.0.0', '3.4.0'],
   ]) {
     const before = structuredClone(source);
     const consumer = profile(source, version);
@@ -30,8 +34,9 @@ test('the release consumer uses the actual Lens pack beside one exact stable run
   }
 });
 
-test('a private Lens projection, an RC or an unpinned runtime cannot qualify stable support', () => {
+test('rejects private projections, unreviewed prereleases and unpinned runtimes', () => {
   assert.throws(() => profile({ ...source, private: true }, '21.0.0'));
-  for (const version of ['21', '^21.0.0', '21.0.0-rc.0', '20.24.0', '22.0.0', 'latest'])
+  for (const version of ['21', '^21.0.0', '21.0.0-rc.0', '20.24.0', '^22.0.0', 'latest',
+    '22.0.0-rc.1', '22.0.0-rc.00', '22.0.0-rc.0+other', '22.00.1', '22.1.0-beta.0', '23.0.0'])
     assert.throws(() => profile(source, version));
 });

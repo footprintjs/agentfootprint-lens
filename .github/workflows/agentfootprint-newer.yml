@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  # Exercise the earlier Foottrace 2 releases separately from the current source lock.
+  # Keep prior runtime combinations separate from the current source lock.
   agentfootprint:
     name: agentfootprint-${{ matrix.agentfootprint }}${{ matrix.suffix }}
     runs-on: ubuntu-24.04
@@ -30,9 +30,13 @@ jobs:
           - { agentfootprint: '18.0.0', footprintjs: '14.0.0' }
           - { agentfootprint: '19.0.0', footprintjs: '14.0.0' }
           - { agentfootprint: '20.0.0', footprintjs: '14.3.0' }
+          - { agentfootprint: '21.4.1', footprintjs: '15.0.0', foottrace: '3.4.0', renderer: '4.0.0' }
+          - { agentfootprint: '21.12.0', footprintjs: '15.0.0', foottrace: '3.4.0', renderer: '4.0.0' }
     env:
       AGENTFOOTPRINT_VERSION: ${{ matrix.agentfootprint }}
       FOOTPRINTJS_VERSION: ${{ matrix.footprintjs }}
+      FOOTTRACE_VERSION: ${{ matrix.foottrace || '2.3.2' }}
+      RENDERER_VERSION: ${{ matrix.renderer || '2.2.0' }}
       npm_config_fetch_retries: '0'
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +51,7 @@ jobs:
           git log -1 --format='Source %H, tree %T'
           npm install --package-lock-only --ignore-scripts --strict-peer-deps --save-dev --save-exact \
             --no-audit --no-fund "agentfootprint@$AGENTFOOTPRINT_VERSION" "footprintjs@$FOOTPRINTJS_VERSION" \
-            foottrace@2.3.2 footprint-explainable-ui@2.2.0
+            "foottrace@$FOOTTRACE_VERSION" "footprint-explainable-ui@$RENDERER_VERSION"
           npm ci --strict-peer-deps
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
@@ -84,7 +88,7 @@ jobs:
           version="$(node -p 'require("./package.json").version')"
           npm install --prefix "$consumer" --strict-peer-deps --ignore-scripts --no-package-lock \
             "$pack/agentfootprint-lens-$version.tgz" "agentfootprint@$AGENTFOOTPRINT_VERSION" \
-            "footprintjs@$FOOTPRINTJS_VERSION" foottrace@2.3.2 footprint-explainable-ui@2.2.0 \
+            "footprintjs@$FOOTPRINTJS_VERSION" "foottrace@$FOOTTRACE_VERSION" "footprint-explainable-ui@$RENDERER_VERSION" \
             react@18.3.1 react-dom@18.3.1
           cd "$consumer"
           npm ls agentfootprint-lens agentfootprint footprintjs foottrace --all

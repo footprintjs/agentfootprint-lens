@@ -7,7 +7,7 @@ import { assertRegistryLock } from '../published-proof.mjs';
 test('the old renderer matrix and source select distinct, single-reader registry locks', () => {
   const source = readActiveCohort();
   const floor = readRendererCohort();
-  assert.deepEqual(source.pins, { agentfootprint: '21.4.1', footprintjs: '15.0.0', foottrace: '3.4.0' });
+  assert.deepEqual(source.pins, { agentfootprint: '22.0.0-rc.0', footprintjs: '15.0.0', foottrace: '3.4.0' });
   assert.deepEqual(floor.pins, { agentfootprint: '15.0.0', footprintjs: '14.0.0', foottrace: '2.3.2' });
   for (const [dir, selected, other] of [['../../../', source, floor], ['./', floor, source]]) {
     const lock = JSON.parse(readFileSync(new URL(dir + 'package-lock.json', import.meta.url)));
