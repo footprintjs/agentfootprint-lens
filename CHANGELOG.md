@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Keep the optional `agentfootprint-lens/triage` entry on the beta channel. Its host palette, fonts and evidence colors are unchanged from 0.99.0-beta.1.
-- Qualify AgentFootprint 22 with the exact 22.0.0-rc.1 registry package. Keep the 21.4.1 source lock and test 21.12.0 separately.
+- Use the Triage entry with AgentFootprint 22. The package retains support for AgentFootprint 15 through 21.
 - Read the user view's final answer from the selected turn. Withhold provider drafts, refusals and later answers during replay.
 
 ### Added
