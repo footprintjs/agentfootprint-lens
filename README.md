@@ -29,8 +29,8 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 ## 30-second quick start
 
 ```bash
-npm install agentfootprint@^21.4.1 agentfootprint-lens@0.99.2 footprintjs@^15.0.0 \
-  foottrace@^3.4.0 footprint-explainable-ui@^4.0.0 @xyflow/react@^12
+npm install --save-exact agentfootprint@22.0.0 agentfootprint-lens@0.100.0 footprintjs@15.0.0 \
+  foottrace@3.4.0 footprint-explainable-ui@4.0.0 @xyflow/react@^12
 npm ls foottrace --all
 ```
 
@@ -41,6 +41,7 @@ and renderer resolve one shared copy of Foottrace.
 
 | AgentFootprint | FootPrintJS | Foottrace |
 | --- | --- | --- |
+| 22.0.0 | 15.0.0 | 3.4.0 |
 | 21.4.1 or later in 21.x | 15.x or 14.11+ in 14.x | 3.4+ in 3.x |
 | 21.4.0 | 14.11+ in 14.x | 3.4+ in 3.x |
 | 21.0 through 21.3 | 14.11+ in 14.x | 3.3.1+ in 3.x |
@@ -54,8 +55,9 @@ existing readers, fixtures and goldens. For recorded Context types and array
 lengths, use AgentFootprint 16.0.1 or a newer supported release.
 
 The compatibility workflow runs the full Lens test suite with AgentFootprint
-15.0.0, 16.0.1, 18.0.0, 19.0.0 and 20.0.0, and verifies a strict install of the packed
-package with each. AgentFootprint 20 requires FootPrint 14.3.0 or later in major 14. A recording that AgentFootprint 19 saved in parts (index format 2,
+15.0.0, 16.0.1, 18.0.0, 19.0.0, 20.0.0, 21.4.1 and 21.12.0. A separate
+Node 22 and 24 matrix tests the published 22.0.0 archive. Each combination
+checks a strict install of the packed package. AgentFootprint 20 requires FootPrint 14.3.0 or later in major 14. A recording that AgentFootprint 19 saved in parts (index format 2,
 sub-flow payloads with their invocations) is read by the lazy source: pass the
 reader's `readInvocation` reply through as the child reply, `payloads`
 included. The fixture `test/recording/fixtures/saved-turn-19.json.gz` is one
@@ -90,7 +92,17 @@ Share one `useSharedCursor(recorder)` across views to keep the exact decision
 selected when switching to the execution timeline and back.
 
 Use the normal Lens view if `turn.verification` is absent. Older recordings
-and runs without these stages still work. See the [React replay example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.99.2/src/react/honesty/README.md#inspect-native-verifier-decisions).
+and runs without these stages still work. See the [React replay example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.100.0/src/react/honesty/README.md#inspect-native-verifier-decisions).
+
+### Review a recorded investigation
+
+Open **What was checked** in `HonestyLensPanel` to see the context, hypothesis,
+evidence and outcome recorded for a finding. A host that supplies the
+summary separately can validate it with `readInvestigation` from
+`agentfootprint-lens/core` and display it with `InvestigationReplay`.
+Clear the previous summary when the viewer, cursor or permissions change.
+Pass only the summary authorized for the new position.
+See the [React example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.100.0/src/react/honesty/README.md#replay-one-finding).
 
 ### Reading AgentFootprint 15 evidence
 
@@ -242,7 +254,10 @@ The default view (`view="engineer"`) is one screen:
 | **Events** (bottom) | the raw typed event stream |
 
 Two other audiences are one prop away: `view="analyst"` (summary + humanized
-commentary) and `view="user"` (status line + final answer).
+commentary) and `view="user"` (status line + recorded final answer).
+The user view reads the current top-level turn at the selected stop. Until
+the matching turn ends, it shows no draft. Refusals and unreadable responses
+leave the answer unavailable. Recorded text alone cannot confirm delivery.
 
 Lens watches agentfootprint's typed event stream — `agentfootprint.agent.*`,
 `agentfootprint.stream.*` (`llm_start` / `token` / `tool_start` / …),

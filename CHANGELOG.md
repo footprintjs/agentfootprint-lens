@@ -7,8 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.100.0] - 2026-12-20
+
+### Changed
+
+- Support AgentFootprint 22 alongside versions 15 through 21. Verify the 22.0.0 archive on Node 22 and 24.
+- Read the user view's final answer from the selected turn. Withhold provider drafts, refusals and later answers during replay.
+
 ### Added
 
+- Review a recorded investigation under “What was checked” or render one host-approved summary with `InvestigationReplay`. The headless `readInvestigation` reader validates the four categories without replaying tools.
 - Saved cause views now accept recorded computations on data links and retain the associated evidence references. Control links and unknown attribution values still require their existing checks.
 
 ## [0.99.2] - 2026-12-15

@@ -32,16 +32,18 @@ test('admits the stable runtime beside the local Lens archive', () => {
   assert.deepEqual(c.pins, { agentfootprint: versions.agentfootprint, footprintjs: versions.footprintjs, foottrace: versions.foottrace });
 });
 
-test('the stable 15 profile refuses the older reader and a second engine', () => {
-  const pins = { agentfootprint: '21.4.1', footprintjs: '15.0.0', foottrace: '3.4.0' };
-  const current = { ...versions, ...pins };
-  const f = fixture(current);
-  assert.deepEqual(checkStage(f, pins.agentfootprint).pins, pins);
-  f.lock.packages['node_modules/agentfootprint/node_modules/footprintjs'] = f.lock.packages['node_modules/footprintjs'];
-  assert.throws(() => checkStage(f, pins.agentfootprint), assert.AssertionError);
-  const crossed = fixture({ ...current, foottrace: versions.foottrace });
-  assert.throws(() => checkStage(crossed, pins.agentfootprint), assert.AssertionError);
-});
+for (const agentfootprint of ['21.4.1', '21.12.0', '22.0.0']) {
+  test(`${agentfootprint} refuses the older reader and a second engine`, () => {
+    const pins = { agentfootprint, footprintjs: '15.0.0', foottrace: '3.4.0' };
+    const current = { ...versions, ...pins };
+    const f = fixture(current);
+    assert.deepEqual(checkStage(f, pins.agentfootprint).pins, pins);
+    f.lock.packages['node_modules/agentfootprint/node_modules/footprintjs'] = f.lock.packages['node_modules/footprintjs'];
+    assert.throws(() => checkStage(f, pins.agentfootprint), assert.AssertionError);
+    const crossed = fixture({ ...current, foottrace: versions.foottrace });
+    assert.throws(() => checkStage(crossed, pins.agentfootprint), assert.AssertionError);
+  });
+}
 
 for (const [reason, change] of Object.entries({
   'unmodified public root': f => { delete f.root.private; },

@@ -3,6 +3,7 @@
 import { object, own } from '../cursor/sourcePosition.js';
 import { verificationDelivery } from './verificationDelivery.js';
 import { readResponse } from './readResponse.js';
+import { investigationAt, type InvestigationTrace } from './readInvestigation.js';
 import { readStanding, type HonestyStanding } from './readStanding.js';
 import { readToolActivity, type HonestyToolActivity } from './readToolActivity.js';
 import { readHonestyPrefix, readToolLedger } from './readToolLedger.js';
@@ -57,6 +58,8 @@ export interface HonestyTurn {
   readonly steps: readonly HonestyStep[];
   /** Only present when this turn records unambiguous, admitted verifier decisions. */
   readonly verification?: VerificationTrace;
+  /** Optional, bounded categories from the same assessment and selected prefix. */
+  readonly investigation?: InvestigationTrace;
 }
 
 const empty: Readonly<Record<HonestyStep['id'], string>> = {
@@ -187,6 +190,8 @@ export function projectHonestyTurn(recording: unknown, selection: HonestyTurnSel
       prefix && position?.engineRunId === runId && answer.kind === 'text'
       ? verificationDelivery(events, position, answer.text, standing.standing) : undefined;
     const verification = delivery && prefix && position ? readVerification(prefix, position, delivery) : undefined;
+    const investigation = !refused && standing.status === 'recorded' && (!terminal || answer.kind === 'text')
+      ? investigationAt(read.assessed, terminal, standing.address) : undefined;
     const reasons = refused ? [] : readReasonRows(standing, terminal, recording, state);
     const activity = readToolActivity(events, readToolLedger(state, last?.address));
     const tools = activity.map(row => ({
@@ -209,12 +214,14 @@ export function projectHonestyTurn(recording: unknown, selection: HonestyTurnSel
     return {
       trust,
       ...(verification && { verification }),
+      ...(investigation && { investigation }),
       sentences,
       reasons,
       steps: [
         step('D', decision),
         step('N', [{ text: trust.sentence, ...(standing.status === 'recorded' && { address: standing.address }) }]),
-        step('A', checks, standing.status === 'not-collected' ? unavailable['not-collected'].sentence : empty.A),
+        step('A', checks, investigation ? 'No additional answer checks were recorded.' :
+          standing.status === 'not-collected' ? unavailable['not-collected'].sentence : empty.A),
         step('T', [...retryRow(events, refused ? undefined : terminal), ...tools]),
         step('S', contextRows(events)),
       ],
