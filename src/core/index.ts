@@ -33,6 +33,7 @@ export {
   type HonestySentence,
 } from './honesty/projectHonestyTurn.js';
 export { readInvestigation, type InvestigationTrace } from './honesty/readInvestigation.js';
+export { readFindingReview, type FindingReviewAttempt, type FindingReviewTrace } from './honesty/readFindingReview.js';
 export type { HonestyReasonEvidence, HonestyReasonRow } from './honesty/readReasonRows.js';
 export type { HonestyEventAddress } from './honesty/readTurnEvents.js';
 export type { HonestyToolActivity } from './honesty/readToolActivity.js';

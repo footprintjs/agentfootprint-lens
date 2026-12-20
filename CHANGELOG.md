@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Replay the observed rule and outcome of a finding review with `readFindingReview` and `FindingReviewReplay`. Both require a separate host authorization decision. Older investigation summaries continue to use `readInvestigation`.
+
 ## [0.100.0] - 2026-12-20
 
 ### Changed

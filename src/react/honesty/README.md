@@ -116,3 +116,27 @@ Pass only the newly approved summary. Keep source records and access checks
 in the host. The component uses the same theme tokens as Lens and displays
 fixed labels without executing a tool, changing the recording or moving
 the cursor.
+
+## Finding review
+
+Use this standalone view when your host retained the actual decisions for
+the selected finding. It shows the declaration, observation, rule and
+outcome for each reviewed draft. A stopped check shows its phase only.
+
+```tsx
+import { FindingReviewReplay } from 'agentfootprint-lens';
+
+export function ReviewPanel({ projection, permitted }: {
+  projection: unknown;
+  permitted: boolean;
+}) {
+  return <FindingReviewReplay review={projection} authorized={permitted} />;
+}
+```
+
+Verify the saved record, the selected fact and revision, and the viewer's
+access in the host. Send only the [display projection](../../core/honesty/README.md#finding-review).
+Pass `authorized={false}` and clear the previous record while a new selection
+or permission check is pending. Keep diagnostics and business data in the
+host. A missing or invalid record renders nothing. Older summaries still
+use `InvestigationReplay`. Viewing the review performs no lookups.
