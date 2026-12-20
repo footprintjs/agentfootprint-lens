@@ -63,3 +63,24 @@ to Lens. Reading the categories cannot authenticate a recording, identify
 which source influenced a model, or establish whether an answer was
 delivered. The [React example](../../react/honesty/README.md#replay-one-finding)
 renders a summary without adding an event to the recording.
+
+## Finding review
+
+Call `readFindingReview(projection, authorized)` from `agentfootprint-lens/core`.
+The host authenticates the saved decision and verifies the selected fact,
+revision, proof and viewer before passing the display projection. Keep those
+identifiers and the reason for any refusal in the host. A record cannot grant
+access to itself. Only a separate `true` admits a read.
+
+The reader returns a frozen copy of one version 1 review. Each attempt
+records a claim, evidence category, branch and outcome. Only a request to
+revise permits a second attempt, using the same evidence category. The
+optional `stopped` field records whether the check stopped before or during
+review. A stopped check must have an empty attempts list, even after a
+revision request.
+
+Missing or extra fields, inconsistent decisions, older investigation
+summaries and withdrawn access yield `undefined`. A structurally consistent
+substitution requires the host's integrity check. Lens never reconstructs
+a missing decision. A request for a replacement alone leaves its arrival
+and the final delivery unknown.

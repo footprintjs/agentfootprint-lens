@@ -104,6 +104,15 @@ Clear the previous summary when the viewer, cursor or permissions change.
 Pass only the summary authorized for the new position.
 See the [React example](https://github.com/footprintjs/agentfootprint-lens/blob/v0.100.0/src/react/honesty/README.md#replay-one-finding).
 
+### Finding review
+
+When a host records the actual review decisions, `FindingReviewReplay`
+can show why a draft needed a replacement and how the replacement fared.
+Pass the selected review and the host's current authorization separately.
+Without authorization or a valid record, the view clears. The headless
+`readFindingReview` reader is available from `agentfootprint-lens/core`.
+[Replay a finding review](https://github.com/footprintjs/agentfootprint-lens/blob/main/src/react/honesty/README.md#finding-review).
+
 ### Reading AgentFootprint 15 evidence
 
 - **Tool execution.** The analyst reads `stream.tool_end.entered` and the
