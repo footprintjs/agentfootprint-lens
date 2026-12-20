@@ -32,7 +32,7 @@ test('admits the stable runtime beside the local Lens archive', () => {
   assert.deepEqual(c.pins, { agentfootprint: versions.agentfootprint, footprintjs: versions.footprintjs, foottrace: versions.foottrace });
 });
 
-for (const agentfootprint of ['21.4.1', '22.0.0-rc.1', '22.0.0']) {
+for (const agentfootprint of ['21.4.1', '21.12.0', '22.0.0']) {
   test(`${agentfootprint} refuses the older reader and a second engine`, () => {
     const pins = { agentfootprint, footprintjs: '15.0.0', foottrace: '3.4.0' };
     const current = { ...versions, ...pins };
