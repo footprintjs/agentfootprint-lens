@@ -90,3 +90,29 @@ a linked artifact and lists only its reference number. A comparison can
 also use in-memory evidence without an artifact link. Narrow panes and
 longer branches show the same decisions as a list. Omit `verification`
 for the normal Lens view.
+
+## Replay one finding
+
+Open **What was checked** in `HonestyLensPanel` to inspect an available
+`turn.investigation`. It follows the selected turn and event prefix.
+The four steps show the recorded context status, hypothesis, evidence and
+outcome. An updated finding reflects the result of a further check. The
+summary leaves correction authorship open.
+
+If the host supplies the summary separately, load Lens when the reader
+opens the investigation. In this example `approvedSummary` is the single
+authorized `investigation` field from the host's review result.
+
+```tsx
+const { InvestigationReplay, readInvestigation } = await import('agentfootprint-lens');
+const investigation = readInvestigation(approvedSummary);
+root.render(investigation
+  ? <InvestigationReplay investigation={investigation} theme={{ mode: 'light' }} />
+  : null);
+```
+
+Clear the previous view when the viewer, cursor or permissions change.
+Pass only the newly approved summary. Keep source records and access checks
+in the host. The component uses the same theme tokens as Lens and displays
+fixed labels without executing a tool, changing the recording or moving
+the cursor.

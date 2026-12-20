@@ -1,6 +1,8 @@
 import { object, own, path, samePath, readSourcePosition, type SourcePosition } from '../cursor/sourcePosition.js';
+import { turnIdentity } from './turnIdentity.js';
 
 const turnStartType = 'agentfootprint.agent.turn_start';
+const assessedType = 'agentfootprint.answer.assessed';
 const turnEndType = 'agentfootprint.agent.turn_end';
 
 export interface HonestyEventAddress {
@@ -17,7 +19,13 @@ export interface RecordedTurnEvent {
 }
 
 export type RecordedTurnRead =
-  | { readonly status: 'ready'; readonly runId: string; readonly events: readonly RecordedTurnEvent[] }
+  | {
+    readonly status: 'ready';
+    readonly runId: string;
+    readonly events: readonly RecordedTurnEvent[];
+    /** Only a single visible occurrence can be paired with the terminal assessment. */
+    readonly assessed?: RecordedTurnEvent | 'ambiguous';
+  }
   | { readonly status: 'before-turn' | 'not-collected' | 'too-long' | 'unreadable' };
 
 function optionalPath(value: unknown): readonly string[] {
@@ -93,6 +101,7 @@ export function readTurnEvents(
     }
 
     const events: RecordedTurnEvent[] = [];
+    let assessed: RecordedTurnEvent | 'ambiguous' | undefined;
     const excludedMounts = new Set<string>();
     const excludedStaticMounts = new Set<string>();
     for (let index = startEventIndex; index <= through; index++) {
@@ -100,6 +109,11 @@ export function readTurnEvents(
       const type = own(event, 'type');
       if (typeof type !== 'string') return { status: 'unreadable' };
       const meta = object(own(event, 'meta'));
+      // A hidden route may refer to the selected invocation. Check it before
+      // excluding events attributed to an independently identified owner.
+      const fatal = type === 'agentfootprint.error.fatal';
+      if ((type === turnStartType || type === assessedType || type === turnEndType || fatal) &&
+          !turnIdentity(meta)) assessed = 'ambiguous';
       if (own(meta, 'runId') !== runId ||
           !samePath(composition, optionalPath(own(meta, 'compositionPath')))) continue;
 
@@ -115,7 +129,10 @@ export function readTurnEvents(
         if (samePath(ownerPath, eventPath)) {
           // One native run can carry several invocations, but a child start
           // never closes the selected owner's bracket.
-          if (mounted || !isMounted) break;
+          if (mounted || !isMounted) {
+            assessed = 'ambiguous';
+            break;
+          }
           continue;
         }
         if (position !== undefined) excludedMounts.add(JSON.stringify(position.drillPath));
@@ -126,11 +143,18 @@ export function readTurnEvents(
           nestedInExcluded(position?.drillPath, excludedMounts) ||
           nestedInExcluded(subflow, excludedStaticMounts)) continue;
 
+      if (fatal) assessed = 'ambiguous';
       const payload = readPayload(own(event, 'payload'));
       if (type === turnEndType) {
         const endTurn = payload === undefined ? own(meta, 'turnIndex') : own(payload, 'turnIndex');
-        if (endTurn !== turnIndex && !(payload === undefined && endTurn === undefined)) continue;
+        if (endTurn !== turnIndex && !(payload === undefined && endTurn === undefined)) {
+          // A malformed terminal might close this turn. Do not display its
+          // earlier finding as if this were still a live prefix.
+          if (typeof endTurn !== 'number' || !Number.isSafeInteger(endTurn) || endTurn < 0) assessed = 'ambiguous';
+          continue;
+        }
       } else if (payload === undefined && type !== turnStartType) {
+        if (type === assessedType) assessed = 'ambiguous';
         continue;
       }
       const runtimeStageId = own(meta, 'runtimeStageId');
@@ -143,9 +167,10 @@ export function readTurnEvents(
           ...(position !== undefined && { sourcePosition: position }),
         },
       });
+      if (type === assessedType) assessed = assessed ? 'ambiguous' : events[events.length - 1];
       if (type === turnEndType) break;
     }
-    return { status: 'ready', runId, events };
+    return { status: 'ready', runId, events, assessed };
   } catch {
     return { status: 'unreadable' };
   }

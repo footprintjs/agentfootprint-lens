@@ -38,3 +38,28 @@ same Final invocation. Missing, masked, conflicting or unsupported links
 leave the trace unavailable. A genuinely unreachable check remains
 unverified alongside any admitted comparisons. Earlier recordings continue
 to show the existing turn summary. See the [panel example](../../react/honesty/README.md).
+
+## Recorded investigation
+
+When an authorized assessment includes a version 1 `investigation` summary,
+`projectHonestyTurn` can return `turn.investigation` for that finding. It
+reads the selected `agentfootprint.answer.assessed` payload. Once the turn
+ends, the terminal `answerAssessment` owns the result. A missing terminal
+copy, conflicting summaries, refusal or unreadable final answer leaves the
+summary unavailable. A masked route, malformed turn index, fatal error
+or interruption by the next turn also retires the summary. When both
+copies carry source positions they must follow the same Final invocation
+in order. The existing standing remains independent.
+
+A host with a separate approved summary can call
+`readInvestigation(summary)` from `agentfootprint-lens/core`. It returns a
+detached, frozen copy of five fields or `undefined`. The vocabulary covers
+the schema version, context status, hypothesis category, evidence outcome
+and finding correction. Only an active context can support a match or a
+complete absence within the requested scope.
+
+Authorize the summary for each viewer and cursor position before passing it
+to Lens. Reading the categories cannot authenticate a recording, identify
+which source influenced a model, or establish whether an answer was
+delivered. The [React example](../../react/honesty/README.md#replay-one-finding)
+renders a summary without adding an event to the recording.

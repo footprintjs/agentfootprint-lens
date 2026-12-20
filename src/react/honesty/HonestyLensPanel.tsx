@@ -1,4 +1,5 @@
 import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { InvestigationReplay } from './InvestigationReplay.js';
 import { T } from '../theme/index.js';
 import type { HonestyStep, HonestyTurn } from '../../core/honesty/projectHonestyTurn.js';
 import type { HonestyReasonEvidence } from '../../core/honesty/readReasonRows.js';
@@ -116,6 +117,9 @@ function SelectedTurnPanel({ turn, onInspect }: Omit<HonestyLensPanelProps, 'tur
           <div>
             <h3>{step.headline}</h3>
             {selected === 'A' && sentenceNote !== undefined && <p>{sentenceNote}</p>}
+            {open && selected === 'A' && turn.investigation && (
+              <InvestigationReplay investigation={turn.investigation} />
+            )}
             {selected === 'A' && turn.verification && (
               <ol aria-label="Recorded verifier decisions">
                 {turn.verification.stages.map(item => (
