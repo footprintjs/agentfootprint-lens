@@ -6,6 +6,7 @@ on:
     paths:
       - package.json
       - package-lock.json
+      - scripts/paired-consumer/**
       - src/core/time/**
       - test/time/**
       - test/recording/**
@@ -30,8 +31,9 @@ jobs:
           - { agentfootprint: '18.0.0', footprintjs: '14.0.0' }
           - { agentfootprint: '19.0.0', footprintjs: '14.0.0' }
           - { agentfootprint: '20.0.0', footprintjs: '14.3.0' }
-          - { agentfootprint: '21.4.1', footprintjs: '15.0.0', foottrace: '3.4.0', renderer: '4.0.0' }
           - { agentfootprint: '21.12.0', footprintjs: '15.0.0', foottrace: '3.4.0', renderer: '4.0.0' }
+          - { agentfootprint: '22.0.0-rc.0', footprintjs: '15.0.0', foottrace: '3.4.0', renderer: '4.0.0', candidate: true, node: 22 }
+          - { agentfootprint: '22.0.0-rc.0', footprintjs: '15.0.0', foottrace: '3.4.0', renderer: '4.0.0', candidate: true, node: 24, suffix: '-node24' }
     env:
       AGENTFOOTPRINT_VERSION: ${{ matrix.agentfootprint }}
       FOOTPRINTJS_VERSION: ${{ matrix.footprintjs }}
@@ -52,6 +54,11 @@ jobs:
           npm install --package-lock-only --ignore-scripts --strict-peer-deps --save-dev --save-exact \
             --no-audit --no-fund "agentfootprint@$AGENTFOOTPRINT_VERSION" "footprintjs@$FOOTPRINTJS_VERSION" \
             "foottrace@$FOOTTRACE_VERSION" "footprint-explainable-ui@$RENDERER_VERSION"
+      - name: Check the exact release candidate before installation
+        if: matrix.candidate
+        run: node scripts/paired-consumer/agent22.mjs
+      - name: Replay the strict alternate lock
+        run: |
           npm ci --strict-peer-deps
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
@@ -61,6 +68,9 @@ jobs:
           assert.equal(require('agentfootprint/package.json').version, process.env.AGENTFOOTPRINT_VERSION);
           JS
           npm ls agentfootprint footprintjs foottrace --all
+      - name: Verify candidate registry archives, installed files and one shared reader
+        if: matrix.candidate
+        run: node scripts/compat/published-proof.mjs --out "$RUNNER_TEMP/candidate-evidence" --lock package-lock.json
       - name: Run the full Lens suite on the newer AgentFootprint
         run: |
           npm run test:contract:foottrace
@@ -84,9 +94,10 @@ jobs:
           pack="$RUNNER_TEMP/lens-pack"
           consumer="$RUNNER_TEMP/lens-consumer"
           mkdir -p "$pack" "$consumer"
+          echo '{"name":"lens-consumer","private":true}' > "$consumer/package.json"
           npm pack --ignore-scripts --pack-destination "$pack"
           version="$(node -p 'require("./package.json").version')"
-          npm install --prefix "$consumer" --strict-peer-deps --ignore-scripts --no-package-lock \
+          npm install --prefix "$consumer" --strict-peer-deps --ignore-scripts --save-dev --save-exact \
             "$pack/agentfootprint-lens-$version.tgz" "agentfootprint@$AGENTFOOTPRINT_VERSION" \
             "footprintjs@$FOOTPRINTJS_VERSION" "foottrace@$FOOTTRACE_VERSION" "footprint-explainable-ui@$RENDERER_VERSION" \
             react@18.3.1 react-dom@18.3.1
@@ -114,3 +125,11 @@ jobs:
             assert.equal(projectRecordingSource(fixture.whole).status, 'ready');
           }
           JS
+      - name: Verify the candidate and replay a native turn through the installed Lens
+        if: matrix.candidate
+        run: |
+          cd "$RUNNER_TEMP/lens-consumer"
+          node "$GITHUB_WORKSPACE/scripts/paired-consumer/agent22.mjs" > expected-cohort.json
+          cp "$GITHUB_WORKSPACE"/scripts/{check-packed-peers,check-native-recording}.mjs .
+          node check-packed-peers.mjs
+          node check-native-recording.mjs
