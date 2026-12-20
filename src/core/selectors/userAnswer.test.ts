@@ -48,3 +48,31 @@ it('leaves the response unread on refusal and ignores accessors', () => {
   }
   expect(get).not.toHaveBeenCalled();
 });
+
+const source = { engineRunId: 'owner', logRunId: 'main', drillPath: [], committedThroughIdx: 3 };
+
+it('accepts older unstamped turns and a completed root with a nested Final stage', () => {
+  const first = row('agent.turn_start', { turnIndex: 0 }, { sourcePosition: source });
+  const final = { ...source, drillPath: ['final#2'], committedThroughIdx: 1 };
+  const terminal = end('settled', {}, { rootTurn: true, subflowPath: ['final'], sourcePosition: final });
+  expect(userAnswer(log(first, draft, terminal), 7)).toBe('settled');
+  expect(userAnswer(log(start, end('legacy')), 6)).toBe('legacy');
+});
+
+it('refuses unreadable or contradictory start and terminal identities', () => {
+  for (const meta of [
+    { sourcePosition: { ...source, engineRunId: 'other' } },
+    { sourcePosition: { ...source, logRunId: 'REDACTED' } },
+    { sourcePosition: { ...source, drillPath: ['[REDACTED]'] } },
+    { sourcePosition: '[REDACTED]' }, { mountedTurn: '[REDACTED]' }, { rootTurn: 'true' }, { rootTurn: false },
+    { subflowPath: ['[REDACTED]'] }, { compositionPath: ['REDACTED'] },
+  ]) {
+    const changedStart = row('agent.turn_start', { turnIndex: 0 }, meta);
+    expect(userAnswer(log(changedStart, end('hidden')), 6)).toBeUndefined();
+    expect(userAnswer(log(start, end('hidden', {}, meta)), 6)).toBeUndefined();
+    const logWithRestart = log(start, end('prior'), changedStart, draft, start, end('new'));
+    expect(userAnswer(logWithRestart, 6)).toBe('prior');
+    expect(userAnswer(logWithRestart, 8)).toBeUndefined();
+    expect(userAnswer(logWithRestart, 10)).toBe('new');
+  }
+});

@@ -1,4 +1,5 @@
-import { object, own, path, readSourcePosition } from '../cursor/sourcePosition.js';
+import { object, own } from '../cursor/sourcePosition.js';
+import { turnIdentity } from '../honesty/turnIdentity.js';
 import { readResponse } from '../honesty/readResponse.js';
 import { readTurnEvents } from '../honesty/readTurnEvents.js';
 
@@ -17,12 +18,12 @@ export function userAnswer(log: readonly Entry[], through: number): string | und
       const type = own(event, 'type');
       if (type === 'agentfootprint.error.fatal') start = -1;
       if (type === 'agentfootprint.agent.turn_start') {
-        const meta = object(own(event, 'meta'));
-        const source = own(meta, 'sourcePosition');
-        const nested = own(meta, 'mountedTurn') === true ||
-          path(own(meta, 'subflowPath') ?? []).length > 0 ||
-          (source !== undefined && readSourcePosition(source)?.drillPath.length !== 0);
-        if (!nested) start = events.length;
+        const owner = turnIdentity(object(own(event, 'meta')));
+        // A masked new start may belong to the root. Retire the old answer.
+        if (!owner || owner.root === false) start = -1;
+        else if (!owner.mounted && !owner.stages.length && !owner.position?.drillPath.length) {
+          start = events.length;
+        }
       }
       events.push(event);
     }
@@ -31,6 +32,9 @@ export function userAnswer(log: readonly Entry[], through: number): string | und
     if (turn.status !== 'ready') return;
     const terminal = turn.events[turn.events.length - 1];
     if (terminal?.type !== 'agentfootprint.agent.turn_end' || own(terminal.payload, 'refused') !== undefined) return;
+    const event = object(events[terminal.address.eventIndex]);
+    const owner = turnIdentity(object(own(event, 'meta')));
+    if (!owner || owner.runId !== turn.runId || owner.mounted || owner.root === false) return;
     const reply = readResponse(undefined, turn.runId, own(terminal.payload, 'finalContent'));
     return reply.kind === 'text' ? reply.text : undefined;
   } catch {
