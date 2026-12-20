@@ -29,7 +29,7 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 ## 30-second quick start
 
 ```bash
-npm install agentfootprint@22.0.0 agentfootprint-lens@0.100.0 footprintjs@15.0.0 \
+npm install --save-exact agentfootprint@22.0.0 agentfootprint-lens@0.100.0 footprintjs@15.0.0 \
   foottrace@3.4.0 footprint-explainable-ui@4.0.0 @xyflow/react@^12
 npm ls foottrace --all
 ```
