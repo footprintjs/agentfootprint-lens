@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.101.2-beta.0] - 2026-12-21
+
+### Changed
+
+- Keep the optional `agentfootprint-lens/triage` entry on the npm `beta` channel with the same diagram, host palette and replay behavior. This preview adds the 0.101.1 reader updates and supports Foottrace 4.2.0.
+
 ## [0.101.1] - 2026-12-21
 
 ### Changed

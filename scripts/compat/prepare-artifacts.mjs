@@ -27,7 +27,7 @@ const whyFile = join(out, whyIdentity.filename);
 if (resolve(flags['why-tar']) !== whyFile) copyFileSync(flags['why-tar'], whyFile);
 const why = inspectArchive(whyFile, out, whyIdentity);
 assert.deepEqual(Object.keys(why.manifest.exports).sort(),
-  ['.', './context', './core', './recording', './recording/react', './skillgraph', './why']);
+  ['.', './context', './core', './recording', './recording/react', './skillgraph', './triage', './why']);
 assert.equal(why.manifest.peerDependencies['footprint-explainable-ui'], rendererPeerRange);
 assert.deepEqual(why.files, publishedSourceFiles(process.cwd()),
   'Why archive must contain exactly this checkout’s package metadata, built dist, README and LICENSE');
