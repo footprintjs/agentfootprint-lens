@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.101.1] - 2026-12-21
+
+### Changed
+
+- Support Foottrace 4.2 alongside the existing 2.x and 3.x readers. Check saved causes, replay and shared reader resolution with AgentFootprint 22.1.1, FootPrintJS 15.3.0 and Explainable UI 4.2.0.
+
 ## [0.101.0] - 2026-12-20
 
 ### Added

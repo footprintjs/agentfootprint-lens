@@ -35,7 +35,8 @@ test('FootPrintJS 15 uses the compatible stable agent and reader while preservin
   const lock = JSON.parse(readFileSync(new URL('package-lock.json', root)));
   assert.equal(lock.packages[''].peerDependencies.agentfootprint, input.peerDependencies.agentfootprint);
   assert.equal(input.peerDependencies.footprintjs, '^14.0.0 || ^15.0.0');
-  assert.equal(input.peerDependencies.foottrace, '^2.3.2 || ^3.3.1');
+  assert.equal(input.peerDependencies.foottrace, '^2.3.2 || ^3.3.1 || ^4.2.0');
+  assert.equal(lock.packages[''].peerDependencies.foottrace, input.peerDependencies.foottrace);
   assert.equal(input.devDependencies.footprintjs, '15.0.0');
   assert.equal(input.devDependencies.foottrace, '3.4.0');
 });
