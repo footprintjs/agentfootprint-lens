@@ -5,7 +5,12 @@ import { pathToFileURL } from 'node:url';
 // Install the release archive with its unmodified manifest in a separate consumer.
 export function profile(source, agent) {
   assert.equal(source.name, 'agentfootprint-lens');
-  assert.match(source.version, /^0\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
+  // A beta archive must be explicitly routed away from the stable npm channel.
+  if (source.publishConfig?.tag === 'beta') {
+    assert.match(source.version, /^0\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)-beta\.(?:0|[1-9]\d*)$/);
+  } else {
+    assert.match(source.version, /^0\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
+  }
   assert.ok(!source.private);
   assert.match(agent, /^(?:21|22)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
   // The reader floor rose at 21.4.0, before the engine peer widened in 21.4.1.
