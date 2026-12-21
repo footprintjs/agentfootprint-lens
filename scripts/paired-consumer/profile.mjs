@@ -13,15 +13,16 @@ export function profile(source, agent) {
   const [major, minor, patch] = agent.split('.').map(Number);
   const engine15 = major === 22 || minor > 4 || (minor === 4 && patch >= 1);
   const reader34 = major === 22 || minor >= 4;
+  const reader4 = agent === '22.1.1';
   return {
     name: 'lens-release-check',
     private: true,
     devDependencies: {
       'agentfootprint-lens': 'file:agentfootprint-lens-' + source.version + '.tgz',
       agentfootprint: agent,
-      'footprint-explainable-ui': '4.0.0',
-      footprintjs: engine15 ? '15.0.0' : '14.11.0',
-      foottrace: reader34 ? '3.4.0' : '3.3.1',
+      'footprint-explainable-ui': reader4 ? '4.2.0' : '4.0.0',
+      footprintjs: reader4 ? '15.3.0' : engine15 ? '15.0.0' : '14.11.0',
+      foottrace: reader4 ? '4.2.0' : reader34 ? '3.4.0' : '3.3.1',
       '@xyflow/react': '12.10.2',
       react: '18.3.1',
       'react-dom': '18.3.1',

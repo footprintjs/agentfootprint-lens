@@ -51,3 +51,15 @@ it('neither evaluates a getter nor accepts ambiguous target labels', () => {
   const targets = [{ nodeId: 'one', label: 'first' }, { nodeId: 'one', label: 'second' }];
   expect(readSavedCause({ tool: 'attention_list' }, { status: 'ready', targets })).toEqual(invalid);
 });
+
+it.each(['whole', 'partial', 'partialImpact'] as const)(
+  'keeps the recorded proof and gaps when the reader adds candidate evidence to %s',
+  key => {
+    const original = tool[key];
+    const candidateEvidence = [{ nodeId: 'lookup', support: 'only-read' }];
+    const result = { ...original, finding: { ...original.finding, candidateEvidence } };
+    const before = readSavedCause(request, { status: 'ready', result: original });
+    expect(before.kind).toBe('trace');
+    expect(readSavedCause(request, { status: 'ready', result })).toEqual(before);
+  },
+);

@@ -6,7 +6,7 @@ import { profile } from './profile.mjs';
 const source = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url)));
 
 test('the release consumer uses the actual Lens pack beside one exact runtime', () => {
-  for (const [version, footprintjs, foottrace] of [
+  for (const [version, footprintjs, foottrace, renderer = '4.0.0'] of [
     ['21.0.0', '14.11.0', '3.3.1'],
     ['21.1.0', '14.11.0', '3.3.1'],
     ['21.3.0', '14.11.0', '3.3.1'],
@@ -15,6 +15,7 @@ test('the release consumer uses the actual Lens pack beside one exact runtime', 
     ['21.12.0', '15.0.0', '3.4.0'],
     ['22.0.0', '15.0.0', '3.4.0'],
     ['22.1.0', '15.0.0', '3.4.0'],
+    ['22.1.1', '15.3.0', '4.2.0', '4.2.0'],
   ]) {
     const before = structuredClone(source);
     const consumer = profile(source, version);
@@ -23,7 +24,7 @@ test('the release consumer uses the actual Lens pack beside one exact runtime', 
     assert.deepEqual(consumer.devDependencies, {
       'agentfootprint-lens': 'file:agentfootprint-lens-' + source.version + '.tgz',
       agentfootprint: version,
-      'footprint-explainable-ui': '4.0.0',
+      'footprint-explainable-ui': renderer,
       footprintjs,
       foottrace,
       '@xyflow/react': '12.10.2',
