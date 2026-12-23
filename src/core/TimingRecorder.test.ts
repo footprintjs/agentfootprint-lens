@@ -21,7 +21,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { TimingRecorder, timingRecorder } from './TimingRecorder.js';
-import type { StageEvent } from 'footprintjs';
+import { flowChart, FlowChartExecutor, type StageEvent } from 'footprintjs';
 
 function makeStageEvent(rid: string, timestamp: number): StageEvent {
   return {
@@ -138,6 +138,23 @@ describe('TimingRecorder — functional', () => {
 // ─── 3. INTEGRATION ─────────────────────────────────────────────────
 
 describe('TimingRecorder — integration', () => {
+  it('settles one timing per committed stage on the installed engine', async () => {
+    const chart = flowChart<{ value: number }>('Read', scope => { scope.value = 7; }, 'read')
+      .addFunction('Double', scope => { scope.value *= 2; }, 'double')
+      .build();
+    const executor = new FlowChartExecutor(chart);
+    const rec = timingRecorder();
+    executor.attachScopeRecorder(rec);
+    await executor.run();
+
+    const { commitLog, sharedState } = executor.getSnapshot();
+    expect(sharedState.value).toBe(14);
+    const ids = commitLog.map(row => row.runtimeStageId);
+    expect(ids).toHaveLength(2);
+    expect([...rec.getAll().keys()]).toEqual(ids);
+    for (const id of ids) expect(rec.getTiming(id)?.durationMs).toBeGreaterThanOrEqual(0);
+  });
+
   it('100 sequential start/end pairs all settle', () => {
     const rec = timingRecorder();
     for (let i = 0; i < 100; i++) {
