@@ -52,6 +52,11 @@ const structure = {
 // Every participant that depends on Foottrace resolves the same physical owner.
 const canonicalRecord = realpathSync(require.resolve('foottrace'));
 const lensRequire = createRequire(require.resolve('agentfootprint-lens/core'));
+const canonicalEngine = realpathSync(require.resolve('footprintjs'));
+for (const owner of [lensRequire, createRequire(require.resolve('agentfootprint'))]) {
+  assert.equal(realpathSync(owner.resolve('footprintjs')), canonicalEngine,
+    'the consumer, Lens and AgentFootprint must share one physical FootPrintJS');
+}
 assert.equal(realpathSync(lensRequire.resolve('foottrace')), canonicalRecord);
 for (const name of ['agentfootprint', 'footprintjs', 'footprint-explainable-ui']) {
   // Flow Lens does not export package.json. Walk from its real public entry,
