@@ -29,15 +29,18 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 ## 30-second quick start
 
 ```bash
-npm install --save-exact agentfootprint@22.1.1 agentfootprint-lens@0.101.1 footprintjs@15.3.0 \
+npm install --save-exact agentfootprint@22.1.1 agentfootprint-lens@0.101.2 footprintjs@15.3.0 \
   foottrace@4.2.0 footprint-explainable-ui@4.2.0 @xyflow/react@^12
-npm ls foottrace --all
+npm ls footprintjs foottrace --all
 ```
 
 ### Choosing compatible runtime packages
 
-Choose one compatible set with Explainable UI 4. Check that the runtime
-and renderer resolve one shared copy of Foottrace.
+Lens accepts FootPrintJS 14, 15 and 16. Choose an AgentFootprint release
+whose engine peer range includes the version you install. AgentFootprint
+22.1.1 still requires FootPrintJS 14.11 or later in 14.x, or 15.x.
+Check that Lens and AgentFootprint share one engine and that the runtime
+and renderer share one copy of Foottrace.
 
 | AgentFootprint | FootPrintJS | Foottrace |
 | --- | --- | --- |

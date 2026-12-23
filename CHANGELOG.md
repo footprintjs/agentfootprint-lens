@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.101.2] - 2026-12-23
+
+### Changed
+
+- Accept FootPrintJS 16 alongside 14 and 15 when paired with a compatible AgentFootprint release.
+
 ## [0.101.1] - 2026-12-21
 
 ### Changed
