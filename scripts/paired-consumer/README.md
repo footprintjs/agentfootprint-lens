@@ -20,5 +20,6 @@ Repeat for 21.4.0, 21.4.1, 21.12.0 and 22.0.0. The 21.4.0 profile uses
 FootPrintJS 14.11.0 with Foottrace 3.4.0. The other three use FootPrintJS
 15.0.0 with the same reader. To check Foottrace 4.2.0, select AgentFootprint
 22.1.1. This profile uses FootPrintJS 15.3.0 and Explainable UI 4.2.0.
-The AgentFootprint 22 jobs test both 22.0.0 and 22.1.1 on Node 22 and 24. Match the workflow commit and package
+To check FootPrintJS 17.0.0 with Foottrace 4.6.3, select AgentFootprint 22.1.3.
+The AgentFootprint 22 jobs test 22.0.0, 22.1.1 and 22.1.3 on Node 22 and 24. Match the workflow commit and package
 integrity to the reviewed source and release receipts before using the results.

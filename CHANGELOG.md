@@ -7,11 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.101.2] - 2026-12-23
+## [0.101.2] - 2026-12-25
 
 ### Changed
 
-- Accept FootPrintJS 16 alongside 14 and 15 when paired with a compatible AgentFootprint release.
+- Accept FootPrintJS 16 and 17 alongside 14 and 15. AgentFootprint 22.1.3 is the first release that accepts FootPrintJS 17. Checked with AgentFootprint 22.1.3, FootPrintJS 17.0.0, Foottrace 4.6.3 and Explainable UI 4.2.0.
 
 ## [0.101.1] - 2026-12-21
 

@@ -16,6 +16,7 @@ test('the release consumer uses the actual Lens pack beside one exact runtime', 
     ['22.0.0', '15.0.0', '3.4.0'],
     ['22.1.0', '15.0.0', '3.4.0'],
     ['22.1.1', '15.3.0', '4.2.0', '4.2.0'],
+    ['22.1.3', '17.0.0', '4.6.3', '4.2.0'],
   ]) {
     const before = structuredClone(source);
     const consumer = profile(source, version);

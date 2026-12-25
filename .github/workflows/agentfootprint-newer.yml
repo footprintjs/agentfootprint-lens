@@ -38,6 +38,8 @@ jobs:
           - { agentfootprint: '22.0.0', footprintjs: '15.0.0', foottrace: '3.4.0', renderer: '4.0.0', agent22: true, node: 24, suffix: '-node24' }
           - { agentfootprint: '22.1.1', footprintjs: '15.3.0', foottrace: '4.2.0', renderer: '4.2.0', agent22: true, node: 22 }
           - { agentfootprint: '22.1.1', footprintjs: '15.3.0', foottrace: '4.2.0', renderer: '4.2.0', agent22: true, node: 24, suffix: '-node24' }
+          - { agentfootprint: '22.1.3', footprintjs: '17.0.0', foottrace: '4.6.3', renderer: '4.2.0', agent22: true, node: 22 }
+          - { agentfootprint: '22.1.3', footprintjs: '17.0.0', foottrace: '4.6.3', renderer: '4.2.0', agent22: true, node: 24, suffix: '-node24' }
     env:
       AGENTFOOTPRINT_VERSION: ${{ matrix.agentfootprint }}
       FOOTPRINTJS_VERSION: ${{ matrix.footprintjs }}
@@ -76,7 +78,7 @@ jobs:
         if: matrix.agent22
         run: node scripts/compat/published-proof.mjs --out "$RUNNER_TEMP/agent22-evidence" --lock package-lock.json
       - name: Regenerate saved causes and check the three additional evidence arrays
-        if: matrix.foottrace == '4.2.0'
+        if: startsWith(matrix.foottrace, '4.')
         run: node test/saved-cause/check-reader.mjs
       - name: Run the full Lens suite on the newer AgentFootprint
         run: |

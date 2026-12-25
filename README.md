@@ -29,21 +29,22 @@ agentfootprint = **2 primitives (LLM, Agent) + 3 compositions (Sequence, Paralle
 ## 30-second quick start
 
 ```bash
-npm install --save-exact agentfootprint@22.1.1 agentfootprint-lens@0.101.2 footprintjs@15.3.0 \
-  foottrace@4.2.0 footprint-explainable-ui@4.2.0 @xyflow/react@^12
+npm install --save-exact agentfootprint@22.1.3 agentfootprint-lens@0.101.2 footprintjs@17.0.0 \
+  foottrace@4.6.3 footprint-explainable-ui@4.2.0 @xyflow/react@^12
 npm ls footprintjs foottrace --all
 ```
 
 ### Choosing compatible runtime packages
 
-Lens accepts FootPrintJS 14, 15 and 16. Choose an AgentFootprint release
-whose engine peer range includes the version you install. AgentFootprint
-22.1.1 still requires FootPrintJS 14.11 or later in 14.x, or 15.x.
+Lens accepts FootPrintJS 14 through 17. Choose an AgentFootprint release
+whose engine peer range includes the version you install: 22.1.3 is the
+first that accepts FootPrintJS 17.
 Check that Lens and AgentFootprint share one engine and that the runtime
 and renderer share one copy of Foottrace.
 
 | AgentFootprint | FootPrintJS | Foottrace |
 | --- | --- | --- |
+| 22.1.3 | 17.0.0 | 4.6.3 with Explainable UI 4.2.0 |
 | 22.1.1 | 15.3.0 | 4.2.0 with Explainable UI 4.2.0 |
 | 22.0.0 | 15.0.0 | 3.4.0 |
 | 21.4.1 or later in 21.x | 15.x or 14.11+ in 14.x | 3.4+ in 3.x |
@@ -60,7 +61,7 @@ lengths, use AgentFootprint 16.0.1 or a newer supported release.
 
 The compatibility workflow runs the full Lens test suite with AgentFootprint
 15.0.0, 16.0.1, 18.0.0, 19.0.0, 20.0.0, 21.4.1 and 21.12.0. A separate
-Node 22 and 24 matrix tests the published 22.0.0 and 22.1.1 archives. Each combination
+Node 22 and 24 matrix tests the published 22.0.0, 22.1.1 and 22.1.3 archives. Each combination
 checks a strict install of the packed package. AgentFootprint 20 requires FootPrint 14.3.0 or later in major 14. A recording that AgentFootprint 19 saved in parts (index format 2,
 sub-flow payloads with their invocations) is read by the lazy source: pass the
 reader's `readInvocation` reply through as the child reply, `payloads`
