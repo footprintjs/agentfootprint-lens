@@ -23,6 +23,11 @@ export function replayStatusThrough(
       case 'agentfootprint.agent.turn_end':
         status = 'ok';
         break;
+      case 'agentfootprint.composition.exit':
+        // The outermost composition is the whole run. Its own exit ends it: a branch that failed or was refused
+        // after its answer has no `turn_end`, and the merge may still accept it.
+        if (event.meta.subflowPath.length === 0) status = event.payload.status === 'err' ? 'err' : 'ok';
+        break;
       case 'agentfootprint.error.fatal':
         status = 'err';
         break;

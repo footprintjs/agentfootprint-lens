@@ -200,6 +200,8 @@ export class LensRecorder {
   private runStartMs?: number;
   private unsubscribes: Unsubscribe[] = [];
   private finalStatus: RunNodeStatus = 'running';
+  /** A person answered, and the log does not say yet how the run ended: it reads "running", never "ok". */
+  private answered = false;
   /** Error message when the run terminated fatally (status `'err'`).
    *  Set from `agentfootprint.error.fatal`; surfaced on `selectSummary`. */
   private runError: string | undefined;
@@ -348,6 +350,7 @@ export class LensRecorder {
     this.seqCounter = 0;
     this.runStartMs = undefined;
     this.finalStatus = 'running';
+    this.answered = false;
     this.runError = undefined;
     this.lastRunId = undefined;
     this.recordedSources = new WeakSet();
@@ -854,6 +857,11 @@ export class LensRecorder {
     }
     if (type === 'agentfootprint.composition.exit') {
       const p = event.payload;
+      // The exit of the outermost composition ends the run, as in replay (`selectors/replayStatus.ts`).
+      if (this.answered && event.meta.subflowPath.length === 0) {
+        this.answered = false;
+        if (p.status === 'err') this.finalStatus = 'err';
+      }
       this.popIfKind(
         'composition',
         {
@@ -909,6 +917,7 @@ export class LensRecorder {
       return;
     }
     if (type === 'agentfootprint.agent.turn_end') {
+      this.answered = false;
       this.popIfKind('iteration', { endOffsetMs: runOffsetMs, status: 'ok' }, entry.runtimeStageId);
       return;
     }
@@ -1026,6 +1035,18 @@ export class LensRecorder {
       };
       this.top().children.push(node);
       this.finalStatus = 'paused';
+      return;
+    }
+
+    // ── Resume — the person answered, so the run goes on ──
+    // Without this the run reads "paused" for good, even once it has ended well. From here it reads "running"
+    // until the log says how it ended: AgentFootprint throws some failures to the caller without an event.
+    if (type === 'agentfootprint.pause.resume') {
+      // A recorder that starts here (another server took the answer) never saw the question.
+      if (this.finalStatus !== 'err') {
+        this.finalStatus = 'running';
+        this.answered = true;
+      }
       return;
     }
 
@@ -1161,14 +1182,21 @@ export class LensRecorder {
     return this.store.getAll();
   }
 
+  /** The status to show. A run nobody was asked in reads "ok" while it goes on, as it always did. */
+  private statusNow(): RunNodeStatus {
+    return this.finalStatus === 'running' && !this.answered ? 'ok' : this.finalStatus;
+  }
+
   /** The RunTree — frozen, recursive, immutable snapshot. */
   selectRunTree(): RunTreeNode {
-    // Finalize the root if the run ended cleanly.
-    if (this.root.endOffsetMs === undefined && this.store.size > 0) {
+    // The root ends at the latest event so far. Read again on every call: a view that
+    // looked at the tree while the run was going, or waiting for a person, must not fix
+    // that moment as the end.
+    if (this.store.size > 0) {
       const all = this.store.getAll();
       const last = all[all.length - 1]!;
       this.root.endOffsetMs = last.runOffsetMs;
-      this.root.status = this.finalStatus === 'running' ? 'ok' : this.finalStatus;
+      this.root.status = this.statusNow();
     }
     return freezeNode(this.root);
   }
@@ -1243,7 +1271,7 @@ export class LensRecorder {
     return {
       startedAt,
       ...(endedAt !== undefined && { endedAt, durationMs: endedAt - startedAt }),
-      status: acc.paused ? 'paused' : this.finalStatus === 'running' ? 'ok' : this.finalStatus,
+      status: acc.paused ? 'paused' : this.statusNow(),
       llmCallCount: acc.llmCallCount,
       toolCallCount: acc.toolCallCount,
       iterationCount: acc.iterationCount,
