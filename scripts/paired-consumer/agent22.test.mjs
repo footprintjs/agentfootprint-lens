@@ -68,7 +68,7 @@ test('the FootPrintJS 17 job rejects a crossed cohort or different registry arch
   const candidate = {
     pins: { agentfootprint: '22.1.3', footprintjs: '17.0.0', foottrace: '4.6.3' },
     packages: {
-      agentfootprint: { integrity: '@@AF@@' },
+      agentfootprint: { integrity: 'sha512-7YQxdd+eahsv9xNytjWjT8/iD5F1iARaL2nuBz+ICR8yOUPDYjwpz2AkutLsApm0UUoLA764wkHnoR0ob4xo/w==' },
       footprintjs: { integrity: 'sha512-/kd2ltyD4vpRoWzOdGC+NYNEUojuMlfCZ5KZAtA+scK8tgJrZKx4ClCbUChCnkb/Od1S/1Vina57UPmfgC/icw==' },
       foottrace: { integrity: 'sha512-sq2aKRJXGI183/70ciqcKaoqvJtpt5fl0/2NenpKo0tKs9cXph6F/y1Fiq85y7H1SechFSfBi/M/96ehLFJ29w==' },
     },

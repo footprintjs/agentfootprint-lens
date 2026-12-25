@@ -18,7 +18,7 @@ export function checkAgent22(cohort, agent = '22.0.0') {
   if (agent === '22.1.3') {
     assert.deepEqual(cohort.pins, { agentfootprint: agent, footprintjs: '17.0.0', foottrace: '4.6.3' });
     assert.equal(cohort.packages.agentfootprint.integrity,
-      '@@AF@@');
+      'sha512-7YQxdd+eahsv9xNytjWjT8/iD5F1iARaL2nuBz+ICR8yOUPDYjwpz2AkutLsApm0UUoLA764wkHnoR0ob4xo/w==');
     assert.equal(cohort.packages.footprintjs.integrity,
       'sha512-/kd2ltyD4vpRoWzOdGC+NYNEUojuMlfCZ5KZAtA+scK8tgJrZKx4ClCbUChCnkb/Od1S/1Vina57UPmfgC/icw==');
     assert.equal(cohort.packages.foottrace.integrity,
