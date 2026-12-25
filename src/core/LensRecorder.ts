@@ -1029,6 +1029,13 @@ export class LensRecorder {
       return;
     }
 
+    // ── Resume — the person answered, so the run goes on ──
+    // Without this the run reads "paused" for good, even once it has ended well.
+    if (type === 'agentfootprint.pause.resume') {
+      if (this.finalStatus === 'paused') this.finalStatus = 'running';
+      return;
+    }
+
     // ── Fatal error — terminal failure of the run ──
     // agentfootprint's ErrorBridge emits this when a run throws (it
     // bridges footprintjs onRunFailed). Flip the run status to 'err' and
@@ -1163,8 +1170,10 @@ export class LensRecorder {
 
   /** The RunTree — frozen, recursive, immutable snapshot. */
   selectRunTree(): RunTreeNode {
-    // Finalize the root if the run ended cleanly.
-    if (this.root.endOffsetMs === undefined && this.store.size > 0) {
+    // The root ends at the latest event so far. Read again on every call: a view that
+    // looked at the tree while the run was going, or waiting for a person, must not fix
+    // that moment as the end.
+    if (this.store.size > 0) {
       const all = this.store.getAll();
       const last = all[all.length - 1]!;
       this.root.endOffsetMs = last.runOffsetMs;
