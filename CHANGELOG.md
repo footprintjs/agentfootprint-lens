@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Show how a run ended after a person answered its question. The live summary and the run tree stayed "paused" after an answered run ended well. They now follow the run: paused while it waits, then ok or error.
+- Show how a run ended after a person answered its question. The live summary and the run tree stayed "paused" after an answered run ended well. They now follow the run: paused while it waits, running after the answer, then ok or error. A run that stops without an event for it, such as a policy halt, stays "running": the record does not say how it ended.
 - Show a finished run as finished in replay when its `Parallel` accepted a branch that was refused, or that failed, after its answer. The last stop said "Running".
 - Keep the end of the run tree at the latest event. The first read used to fix it, even while the run was still going.
 
