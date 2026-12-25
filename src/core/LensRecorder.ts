@@ -1042,7 +1042,8 @@ export class LensRecorder {
     // Without this the run reads "paused" for good, even once it has ended well. From here it reads "running"
     // until the log says how it ended: AgentFootprint throws some failures to the caller without an event.
     if (type === 'agentfootprint.pause.resume') {
-      if (this.finalStatus === 'paused') {
+      // A recorder that starts here (another server took the answer) never saw the question.
+      if (this.finalStatus !== 'err') {
         this.finalStatus = 'running';
         this.answered = true;
       }

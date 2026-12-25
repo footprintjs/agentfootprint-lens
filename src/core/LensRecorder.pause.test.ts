@@ -27,8 +27,8 @@ const answers = (text: string) =>
   Agent.create({ provider: mock({ respond: () => say(text) }), model: 'mock' }).system('ok').build();
 
 /** Asks a person first. Then it answers, its model fails, its answer is refused, or its next call is halted. */
-function asks(then: 'answers' | 'fails' | 'is refused' | 'is halted' = 'answers') {
-  let calls = 0;
+function asks(then: 'answers' | 'fails' | 'is refused' | 'is halted' = 'answers', modelCallsBefore = 0) {
+  let calls = modelCallsBefore;
   const provider = mock({
     respond: () => {
       calls += 1;
@@ -123,6 +123,22 @@ describe('the status after a person answered', () => {
     const { seen, outcome } = await statuses(asks('is halted'));
     expect(outcome).toContain('halt');
     expect(seen).toEqual(['paused', 'running']);
+  });
+
+  it('is the same for a recorder that starts at the answer, and gone after clear()', async () => {
+    for (const [then, ends] of [['is halted', 'running'], ['answers', 'ok']] as const) {
+      const waiting = await asks(then).run({ message: 'hi' });
+      if (!isPaused(waiting)) throw new Error('the run did not ask');
+      const { checkpoint } = waiting;
+      const elsewhere = asks(then, 1);
+      const recorder = new LensRecorder();
+      recorder.observe(elsewhere);
+      await elsewhere.resume(JSON.parse(JSON.stringify(checkpoint)), 'yes').catch(() => undefined);
+      expect([recorder.selectSummary().status, recorder.selectRunTree().status]).toEqual([ends, ends]);
+      recorder.clear();
+      expect(recorder.selectSummary().status).toBe('ok');
+      recorder.detach();
+    }
   });
 
   it('is running between the answer and the end of the run', async () => {
