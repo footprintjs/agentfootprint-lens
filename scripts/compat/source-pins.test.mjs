@@ -28,13 +28,14 @@ test('development selects published Explainable UI 4 while public peers retain t
   assert.equal(input.peerDependencies['footprint-explainable-ui'], rendererPeerRange);
 });
 
-test('FootPrintJS 15 uses the compatible stable agent and reader while preserving earlier peers', () => {
+test('Lens accepts FootPrintJS 14 through 17 while development stays on the locked 15 stack', () => {
   const input = manifest();
   assert.equal(input.peerDependencies.agentfootprint, '^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0');
   assert.equal(input.devDependencies.agentfootprint, '21.4.1');
   const lock = JSON.parse(readFileSync(new URL('package-lock.json', root)));
   assert.equal(lock.packages[''].peerDependencies.agentfootprint, input.peerDependencies.agentfootprint);
-  assert.equal(input.peerDependencies.footprintjs, '^14.0.0 || ^15.0.0');
+  assert.equal(input.peerDependencies.footprintjs, '^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0');
+  assert.equal(lock.packages[''].peerDependencies.footprintjs, input.peerDependencies.footprintjs);
   assert.equal(input.peerDependencies.foottrace, '^2.3.2 || ^3.3.1 || ^4.2.0');
   assert.equal(lock.packages[''].peerDependencies.foottrace, input.peerDependencies.foottrace);
   assert.equal(input.devDependencies.footprintjs, '15.0.0');
